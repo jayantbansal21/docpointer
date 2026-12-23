@@ -52,6 +52,8 @@ def ask(
         )
     except openai.OpenAIError as error:
         raise translate_error(error) from error
+    except ValueError as error:  # the answer is not JSON
+        raise bad_answer() from error
     if response.status != "completed":
         raise ExtractionError("model_bad_answer", "The model did not complete its answer.")
     try:
@@ -63,11 +65,13 @@ def ask(
 
 
 def list_fields(fields: list[FieldSpec]) -> str:
+    """The fields as compact JSON. A field without a description does not send an empty one."""
     listed = [
-        {"id": f"f{i}", "name": f.name, "kind": f.kind, "description": f.description}
+        {"id": f"f{i}", "name": f.name, "kind": f.kind}
+        | ({"description": f.description} if f.description else {})
         for i, f in enumerate(fields, start=1)
     ]
-    return f"FIELDS\n{json.dumps(listed, ensure_ascii=False)}"
+    return f"FIELDS\n{json.dumps(listed, ensure_ascii=False, separators=(',', ':'))}"
 
 
 def bad_answer() -> ExtractionError:

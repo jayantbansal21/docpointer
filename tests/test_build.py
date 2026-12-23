@@ -29,7 +29,10 @@ def one(words: list[Word], ids: list[int], kind: Kind = "money") -> FieldResult:
         ("$1,740.40", "1740.40"), ("1.740,40 €", "1740.40"), ("1 740,40", "1740.40"), ("EUR 12", "12"),
         ("1,234", "1234"), ("1.234.567", "1234567"), ("45.1", "45.1"), ("12,34,567.00", "1234567.00"),
         ("(25.00)", "-25.00"), ("- $ 50.00", "-50.00"), ("$-50.00", "-50.00"), ("50.00-", "-50.00"),
-        ("50.00 CR", "-50.00"), ("19 %", "19"), ("Rs. 500", "500"), ("1234.56", "1234.56"),
+        ("50.00 CR", "-50.00"), ("19 %", "19"), ("(5.5%)", "5.5"), ("US$600.00", "600"), ("USD5.00", "5"),
+        ("R$ 12,50", "12.5"), ("120 kr", "120"), ("49,90 zł", "49.9"), ("₩5,000", "5000"), ("$.50", "0.5"),
+        ("Rs. 5,900/-", "5900"), ("45.00*", "45"), ("132,000円", "132000"), ("Rs. 500", "500"),
+        ("1234.56", "1234.56"),
     ],
 )  # fmt: skip
 def test_numbers(text: str, number: str):
@@ -37,7 +40,8 @@ def test_numbers(text: str, number: str):
 
 
 @pytest.mark.parametrize(
-    "text", ["2.260.50", "1,74O.40", "~45.10", "Total 5", "", "$", "1,23.45", "1..5", "-5-"]
+    "text",
+    ["2.260.50", "1,74O.40", "~45.10", "Total 5", "", "$", "1,23.45", "1..5", "-5-", "INV 500", "TPH 4826"],
 )
 def test_not_a_number(text: str):
     assert to_number(text) is None
@@ -53,6 +57,18 @@ def test_not_a_number(text: str):
         "03/14/27",
         "14.03.2027",
         "Mon 14th Mar 2027",
+        "6 mai 2027",
+        "6. März 2027",
+        "1er août 2027",
+        "6 de mayo de 2027",
+        "March 2027",
+        "Sept. 5, 2027",
+        "08/21/2027 11:26 AM",
+        "2027-08-21T11:26:09",
+        "2027年3月6日",
+        "Mar 2027",
+        "1 Mar 2028 - 31 Mar 2028",
+        "April 1 – June 30, 2028",
     ],
 )
 def test_dates(text: str):
@@ -60,7 +76,19 @@ def test_dates(text: str):
 
 
 @pytest.mark.parametrize(
-    "text", ["", "14 Moon 2027", "32/13/2027", "31 February 2027", "2027", "14 March", "1 2 3 4"]
+    "text",
+    [
+        "",
+        "14 Moon 2027",
+        "32/13/2027",
+        "31 February 2027",
+        "2027",
+        "14 March",
+        "1 2 3 4",
+        "03 2027",
+        "ma 2027",
+        "Oak - 1 May 2027",
+    ],
 )
 def test_not_a_date(text: str):
     assert not is_date(text)
@@ -156,6 +184,24 @@ def test_printed_amount_explains_the_total():
         ("money", "EUR 5", "$5", False),
         ("money", "€5", "5 EUR", True),
         ("money", "¥500", "JPY 500", True),
+        ("money", "US$5", "$5", True),
+        ("money", "US$5", "C$5", False),
+        ("money", "US$5", "5 EUR", False),
+        ("money", "USD 5", "CAD 5", False),
+        ("money", "AED 5", "$5", False),
+        ("money", "120 kr", "SEK 120", True),
+        ("money", "5.00", "5.00 DR", False),
+        ("number", "42", "0042", False),
+        ("number", "500", "INV 500", False),
+        ("number", "(5.5%)", "5.5%", True),
+        ("text", "(5.5%)", "5.5%", True),
+        ("text", "O'Hara", "O’Hara", True),
+        ("text", "A–12", "A-12", True),
+        ("text", "Portland,", "Portland", True),
+        ("date", "3 Mar 2026", "3 Mar 2026 10:15 AM", True),
+        ("date", "3 Mar 2026", "3 Mar 2027 10:15 AM", False),
+        ("date", "3 Mar 2026 10:15", "3 Mar 2026 10:45", False),
+        ("text", "Acme Inc", "Acme, Inc", False),
     ],
 )
 def test_same_value(kind: str, a: str | None, b: str | None, same: bool):
@@ -176,3 +222,46 @@ def test_second_read_never_becomes_the_value():
 
 def test_very_large_number_is_not_a_date():
     assert not is_date("12-34-5678901234")
+
+
+def test_a_comma_between_two_lines_is_not_a_difference():
+    words = line(("12", 0.1), ("Oak", 0.13)) + line(("Leeds", 0.1), y=0.13, first=3)
+    fields = [FieldSpec(name="x", kind="text")]
+
+    def status(second: str) -> str:
+        return build_fields(words, fields, [[1, 2, 3]], [second], 0.8)[0].status
+
+    assert [status(s) for s in ("12 Oak, Leeds", "12 Oak\nLeeds", "12 Oak; Leeds")] == ["ok"] * 3
+    assert [status(s) for s in ("12, Oak Leeds", "12 Oak - Leeds", "12 Oak, Leed")] == ["check"] * 3
+    prices = line(("8.38", 0.5)) + line(("7.50", 0.5), y=0.13, first=2)
+    assert build_fields(prices, fields, [[1, 2]], ["8.38, 7.50"], 0.8)[0].status == "ok"
+    assert build_fields(prices, fields, [[1, 2]], ["8.387.50"], 0.8)[0].status == "check"
+
+
+def test_a_year_after_a_day_is_complete():
+    words = line(("May", 0.1), ("6,", 0.14), ("2027", 0.165))
+    assert one(words, [3], "number").status == "ok"
+    assert one(line(("1,", 0.1), ("234.50", 0.125)), [2]).status == "check"
+
+
+def test_two_printed_amounts_explain_the_total():
+    def statuses(total: str) -> set[str]:
+        texts = ["600.00", "43.20", total, "-60.00", "42.00"]
+        words = [w for i, t in enumerate(texts, start=1) for w in line((t, 0.1), y=0.1 * i, first=i)]
+        fields = [FieldSpec(name=n, kind="money") for n in ("Subtotal", "Tax", "Total")]
+        return {r.status for r in build_fields(words, fields, [[1], [2], [3]], texts[:3], 0.8)}
+
+    assert statuses("625.20") == {"ok"}
+    assert statuses("652.20") == {"check"}
+
+
+def test_a_printed_dash_or_na_is_no_value():
+    words = line(("Due", 0.1), ("n/a", 0.2))
+    result = build_fields(words, [FieldSpec(name="x", kind="date")], [[2]], ["N/A"], 0.8)[0]
+    assert (result.value, result.second_value, result.status) == (None, None, "not_found")
+
+
+def test_japanese_characters_have_no_space():
+    items = [("2026", 0.1), ("年", 0.14), ("3", 0.15), ("月", 0.16), ("31", 0.17), ("日", 0.19)]
+    assert one(line(*items), [1, 2, 3, 4, 5, 6], "date").value == "2026年3月31日"
+    assert one(line(*items), [1, 2, 3, 4, 5, 6], "date").status == "ok"

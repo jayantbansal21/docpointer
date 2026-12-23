@@ -180,7 +180,7 @@ class UploadSlots:
 
 def parse_fields(raw: object, max_fields: int) -> list[FieldSpec]:
     if not isinstance(raw, str):
-        raise ApiError(400, "bad_fields", "Send the field list as JSON in 'fields'.")
+        raise ApiError(400, "bad_fields", "Send the field list as JSON text in 'fields', not as a file.")
     try:
         fields = FIELD_LIST.validate_json(raw)
     except ValidationError as error:
@@ -225,7 +225,8 @@ def create_app(
         yield
         store.close()
 
-    app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+    # A slash redirect goes to http:// behind a proxy, so there is no redirect.
+    app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None, redirect_slashes=False)
     app.add_middleware(Envelope)  # inside the CORS layer, so that a 500 answer also has the CORS headers
     if settings.allowed_origin:
         app.add_middleware(
@@ -334,11 +335,11 @@ def create_app(
         names = ("max_file_bytes", "max_pages", "max_fields", "runs_per_ip_per_hour", "runs_per_day")
         return {name: getattr(settings, name) for name in (*names, "result_ttl_s")}
 
-    @app.get("/health")
+    @app.api_route("/health", methods=["GET", "HEAD"])  # an uptime monitor can use HEAD
     async def health() -> dict[str, str]:
         return {"status": "ok"}
 
-    @app.get("/ready")
+    @app.api_route("/ready", methods=["GET", "HEAD"])
     def ready() -> Response:
         try:
             store.ping()
@@ -350,7 +351,7 @@ def create_app(
     async def robots() -> Response:
         return PlainTextResponse("User-agent: *\nDisallow: /\n")
 
-    @app.get("/")
+    @app.api_route("/", methods=["GET", "HEAD"])
     def index() -> Response:
         page = STATIC_DIR / "index.html"
         if not page.is_file():

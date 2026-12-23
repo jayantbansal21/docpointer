@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     openai_api_key: SecretStr = SecretStr("")
     openai_model: str = "gpt-6-luna"
     openai_reasoning_effort: Literal["none", "minimal", "low", "medium", "high"] | None = "medium"
-    openai_timeout_s: float = 30
+    openai_timeout_s: float = 20
     price_input_per_million: float = 0.10
     price_output_per_million: float = 0.50
 
@@ -29,8 +29,8 @@ class Settings(BaseSettings):
 
     runs_per_ip_per_hour: int = 10
     runs_per_day: int = 100
-    active_jobs_per_ip: int = 2
-    uploads_per_ip: int = 2  # at the same time
+    active_jobs_per_ip: int = 5
+    uploads_per_ip: int = 5  # at the same time
     max_uploads: int = 8  # at the same time, for all clients
     upload_timeout_s: float = 30
     max_queued_jobs: int = 20

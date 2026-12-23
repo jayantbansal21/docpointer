@@ -6,292 +6,377 @@
 <!-- Empty: the API is on the same origin. A URL: the API is on another origin. -->
 <meta name="docpointer-api" content="">
 <meta name="robots" content="noindex, nofollow">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#fdfdfb">
 <meta name="description" content="A document extraction demo. The AI points to words on the page, and a second read checks each value.">
 <title>Docpointer</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231d3fb0'/%3E%3Cpath d='M3 5h10M3 11h5' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23cbd5fb'/%3E%3Cpath d='M3 5h10M3 11h5' stroke='%234a5aa8' stroke-width='2'/%3E%3C/svg%3E">
 <style>
 :root {
-  --desk: #e6eaea; --sheet: #f8f9f8; --ink: #14202c; --soft: #46535f; --line: #b9c2c5; --edge: #75828b;
-  --pen: #1d3fb0; --pen-ink: #ffffff; --pen-wash: #dbe3f8;
-  --warn: #7a4600; --warn-wash: #fbe8c4; --bad: #9c1f2b; --good: #17603c;
+  --bg: #fdfdfb; --zone: #f6f6f3; --card: #ffffff; --on: #ffffff; --ink: #2b2d42; --soft: #626580; --line: #e7e7e2; --edge: #8b8da6;
+  --desk: #f3f3ef; --blue: #cbd5fb; --blue-on: #b9c6f8; --blue-ink: #263063; --link: #4a5aa8; --wash: #eef1fd;
+  --hi: #fbe9b0; --hi-ink: #5c4708; --hi-wash: #fffaea; --bad: #a13d4c; --bad-wash: #fcecee; --good: #2f6b50; --good-wash: #dff3e8;
   --sans: "Avenir Next", Avenir, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, "Roboto Mono", monospace;
-  --viewer-h: calc(100vh - 2rem);
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --desk: #11181e; --sheet: #1a232b; --ink: #e8edef; --soft: #aab6bd; --line: #3a4751; --edge: #7e8d97;
-    --pen: #9db6ff; --pen-ink: #101a33; --pen-wash: #26345c;
-    --warn: #f3c069; --warn-wash: #42310f; --bad: #ff9f9f; --good: #83d3a6;
-  }
+  --r: 12px;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--desk); color: var(--ink); font: 1rem/1.5 var(--sans); font-variant-numeric: tabular-nums; }
-.wrap { max-width: 76rem; margin: 0 auto; padding: 0 1.5rem; }
-h1, h2, h3, p, ol, ul, dl, dd, fieldset, legend { margin: 0; padding: 0; border: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.5 var(--sans); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 78rem; margin: 0 auto; padding: 0 1.5rem; }
+h1, h2, h3, p, ol, ul, dl, dd, fieldset, legend { margin: 0; padding: 0; border: 0; min-width: 0; }
 ol, ul { list-style: none; }
-h1 { font-size: clamp(1.6rem, 3.6vw, 2.6rem); line-height: 1.12; font-weight: 600; letter-spacing: -.022em; text-wrap: balance; }
-h2 { font-size: 1.5rem; line-height: 1.2; font-weight: 600; letter-spacing: -.012em; }
+h1 { font-size: clamp(2rem, 4.6vw, 3.25rem); line-height: 1.05; font-weight: 700; letter-spacing: -.032em; text-wrap: balance; }
+h2 { font-size: clamp(1.5rem, 2.8vw, 2rem); line-height: 1.12; font-weight: 700; letter-spacing: -.022em; text-wrap: balance; }
 h3 { font-size: 1rem; line-height: 1.35; font-weight: 600; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
-button:disabled { cursor: not-allowed; opacity: .55; }
+button, a, input, select, .seg label, .drop, .rows > li, .pairs li, .io li { transition: background-color .16s, border-color .16s, color .16s, box-shadow .16s; -webkit-tap-highlight-color: transparent; }
+::selection { background: var(--blue); color: var(--blue-ink); }
+button:disabled { cursor: not-allowed; opacity: .5; }
 #panel:focus { outline: none; }
-:focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; }
-a { color: var(--pen); text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+a { color: var(--link); text-underline-offset: .2em; }
 .soft { color: var(--soft); }
 .small { font-size: .875rem; }
 .mono { font-family: var(--mono); }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-header { padding: 1.5rem 0 1.25rem; }
-.brand { font-weight: 600; margin-bottom: 1rem; }
-header .lead { max-width: 62rem; text-wrap: pretty; margin-top: .6rem; font-size: 1.0625rem; color: var(--soft); }
+.top { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; }
+.brand { display: flex; align-items: center; gap: .6rem; font-weight: 700; font-size: 1.125rem; letter-spacing: -.01em; }
+.brand svg { width: 1.75rem; height: 1.75rem; display: block; }
+.top nav { display: flex; gap: 1.5rem; }
+.top nav a { color: var(--ink); text-decoration: none; font-weight: 500; padding: .6rem 0; }
+.top nav a:hover { text-decoration: underline; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem 3rem; align-items: end; padding: 1.75rem 0 2rem; }
+.hero p { max-width: 40rem; margin-top: .9rem; font-size: 1.125rem; color: var(--soft); text-wrap: pretty; }
 
-.btn { min-height: 2.75rem; padding: .5rem 1rem; border: 1px solid var(--edge); border-radius: 3px; background: transparent; font-weight: 500; }
-.btn:hover:not(:disabled) { border-color: var(--ink); }
-.btn.main { background: var(--pen); border-color: var(--pen); color: var(--pen-ink); font-weight: 600; }
-.btn.main:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); color: var(--desk); }
-.link { border: 0; background: none; padding: .35rem 0; color: var(--pen); text-decoration: underline; text-underline-offset: .2em; }
+.btn { min-height: 2.75rem; padding: .55rem 1.1rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font-weight: 600; }
+.btn:hover:not(:disabled) { border-color: var(--edge); }
+.btn:active:not(:disabled) { background: var(--zone); }
+.btn.main { background: var(--blue); border-color: var(--blue); color: var(--blue-ink); }
+.btn.main:hover:not(:disabled), .btn.main:active:not(:disabled) { background: var(--blue-on); border-color: var(--blue-on); }
+.btn.big { min-height: 3.25rem; padding: .7rem 1.6rem; font-size: 1.0625rem; }
+.link { border: 0; background: none; padding: .35rem 0; color: var(--link); font-weight: 500; text-decoration: underline; text-underline-offset: .2em; }
 
-.samples { display: flex; flex-wrap: wrap; gap: .5rem; }
-.samples .btn[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--desk); }
-.choose { display: flex; flex-wrap: wrap; gap: .6rem 1.25rem; align-items: center; }
-#note { color: var(--soft); flex: 1 1 18rem; min-height: 1.5em; }
-#note strong { color: var(--ink); font-weight: 600; }
-
-.steps { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 1rem; border-bottom: 1px solid var(--line); }
-.steps button { display: block; width: 100%; height: 100%; padding: .6rem .5rem .6rem 0; text-align: left; background: none; border: 0; border-bottom: 4px solid transparent; margin-bottom: -1px; color: var(--soft); }
+/* ---------- The work area ---------- */
+#stage { border: 1px solid var(--line); border-radius: calc(var(--r) + 6px); background: var(--card); scroll-margin-top: .75rem; }
+.choose { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; padding: .75rem .75rem .75rem 1rem; }
+.samples { display: flex; flex-wrap: wrap; gap: .25rem; }
+.samples button { min-height: 2.75rem; padding: .4rem .95rem; border: 0; border-radius: 999px; background: none; font-weight: 600; color: var(--soft); }
+.samples button:hover { color: var(--ink); background: var(--zone); }
+.samples button[aria-pressed=true] { background: var(--blue); color: var(--blue-ink); }
+.steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-block: 1px solid var(--line); background: var(--zone); }
+.steps li + li { border-left: 1px solid var(--line); }
+.steps button { display: flex; gap: .6rem; align-items: center; width: 100%; height: 100%; min-height: 3.25rem; padding: .5rem 1rem; text-align: left; background: none; border: 0; color: var(--soft); }
 .steps button:hover { color: var(--ink); }
-.steps button[aria-current=step] { border-bottom-color: var(--pen); color: var(--ink); }
-.steps b { display: block; font-weight: 600; font-size: 1.0625rem; }
-.steps i { font-style: normal; }
-.steps span { font-size: .875rem; }
-.stepline { display: flex; gap: 1rem; justify-content: space-between; align-items: flex-start; padding: .7rem 0 1rem; }
-.stepline p { max-width: 60rem; }
-.stepline .link { flex: none; padding: 0; }
-
-.bench { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 2rem; align-items: start; }
-.viewer { position: sticky; top: 1rem; max-height: var(--viewer-h); overflow: auto; border: 1px solid var(--line); background: var(--line); }
-.page { position: relative; margin: 0 auto; background: #fff; overflow: hidden; }
-.page + .page { margin-top: 8px; }
+.steps i { flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 1.5px solid currentColor; font: 600 .8125rem/1.45rem var(--sans); text-align: center; }
+.steps b { display: block; font-weight: 600; line-height: 1.2; }
+.steps span { display: block; font-size: .8125rem; line-height: 1.3; }
+.steps button[aria-current=step] { background: var(--card); color: var(--ink); box-shadow: inset 0 -3px 0 var(--link); }
+.steps button[aria-current=step] i { background: var(--blue); border-color: var(--blue); color: var(--blue-ink); }
+.bench { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: stretch; }
+.desk { background: var(--desk); border-right: 1px solid var(--line); border-bottom-left-radius: calc(var(--r) + 5px); }
+.viewer { position: sticky; top: 0; max-height: 100vh; overflow: auto; padding: 2rem; }
+.viewer:focus-visible { outline-offset: -4px; }
+.page { position: relative; margin: 0 auto; background: #fff; overflow: hidden; border-radius: 3px; box-shadow: 0 1px 2px rgba(43,45,66,.12), 0 12px 32px rgba(43,45,66,.14); }
+.page + .page { margin-top: 1.5rem; }
 .page img { display: block; width: 100%; height: 100%; }
 .page svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.empty { padding: 3rem 1.5rem; background: var(--sheet); text-align: center; }
+.empty { max-width: 26rem; margin: 4rem auto; padding: 2rem 1.5rem; background: var(--card); border-radius: var(--r); text-align: center; }
 .empty .btn { margin-top: 1rem; }
 
 /* The page image is always white, so the marks on it do not follow the colour scheme. */
-.words rect { fill: rgba(29,63,176,.07); stroke: #1d3fb0; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.words rect { fill: rgba(104,122,206,.08); stroke: #6879ca; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .words { clip-path: inset(0 0 100% 0); }
 .veil { opacity: 0; transition: opacity .35s; }
-.veil path { fill: #fff; fill-opacity: .74; }
+.veil path { fill: #fff; fill-opacity: .78; }
 [data-step=words] .words { clip-path: inset(0); transition: clip-path .9s linear; }
 [data-step=words] .words rect { pointer-events: all; }
-[data-step=words] .words rect:hover, .words rect.on { fill: rgba(29,63,176,.32); }
+[data-step=words] .words rect:hover, .words rect.on { fill: rgba(104,122,206,.34); }
 [data-step=choice] .words { clip-path: inset(0); }
 [data-step=choice] .words rect { display: none; }
 [data-step=choice] .words rect.sel { display: inline; stroke-width: 2; }
-[data-step=choice] .words rect.lit { fill: rgba(29,63,176,.3); }
+[data-step=choice] .words rect.lit { fill: rgba(104,122,206,.3); }
 [data-step=choice] .veil { opacity: 1; }
-.chip { position: absolute; display: none; transform: translate(calc(-100% - 1px), -50%); padding: 0 .25em; background: #1d3fb0; color: #fff; font: 600 .6875rem/1.35 var(--mono); white-space: nowrap; pointer-events: none; }
+.chip { position: absolute; display: none; transform: translate(calc(-100% - 1px), -50%); padding: 0 .3em; border-radius: 3px; background: #5566b8; color: #fff; font: 600 .6875rem/1.4 var(--mono); white-space: nowrap; pointer-events: none; }
 [data-step=choice] .chip { display: block; }
 .chip.up { transform: translateY(-100%); }
-.box { position: absolute; display: none; margin: -3px; padding: 3px; background: none; border: 0; border-radius: 0; box-sizing: content-box; }
+.box { position: absolute; display: none; margin: -3px; padding: 3px; background: none; border: 0; border-radius: 3px; box-sizing: content-box; }
 [data-step=choice] .box { display: block; }
-.marks .box { display: block; outline: 2px solid #1d3fb0; outline-offset: 0; background: rgba(29,63,176,.07); }
-.marks .box.check { outline-color: #a35c00; background: rgba(214,137,16,.16); }
-.marks .box.on { outline-width: 4px; background: rgba(29,63,176,.2); }
-.marks .box.check.on { background: rgba(214,137,16,.32); }
+.marks .box { display: block; outline: 1.5px solid rgba(104,122,206,.75); background: rgba(104,122,206,.08); }
+.marks .box.check { outline: 2px solid #cfa73a; background: rgba(250,214,110,.42); mix-blend-mode: multiply; }
+.marks .box.on { outline: 3px solid #6879ca; background: rgba(104,122,206,.2); }
+.marks .box.check.on { outline: 3px solid #a98222; background: rgba(250,214,110,.6); }
 /* The step "Second read" shows only a difference between the reads. Other checks belong to the result. */
-[data-step=second] .box.check:not(.differ) { outline-color: #1d3fb0; background: rgba(29,63,176,.07); }
-[data-step=second] .box.check.on:not(.differ) { background: rgba(29,63,176,.2); }
-.box:focus-visible { outline: 4px solid #14202c !important; }
+[data-step=second] .box.check:not(.differ) { outline: 1.5px solid rgba(104,122,206,.75); background: rgba(104,122,206,.08); }
+[data-step=second] .box.check.on:not(.differ) { outline: 3px solid #6879ca; background: rgba(104,122,206,.2); }
+.box:focus-visible { outline: 4px solid #2b2d42 !important; }
 
-.origin { display: flex; flex-wrap: wrap; gap: .15rem .75rem; align-items: baseline; padding-bottom: .75rem; border-bottom: 1px solid var(--line); }
-.tag { font-weight: 600; padding: 0 .45rem; border: 1px solid currentColor; border-radius: 2px; }
-.tag.live { background: var(--pen); color: var(--pen-ink); border-color: var(--pen); }
-.panel h2 { margin: 1rem 0 .25rem; font-size: 1.25rem; }
-.panel h3 { margin: 1.25rem 0 .35rem; }
-.facts { display: grid; grid-template-columns: auto 1fr; gap: .3rem 1.25rem; margin-top: .9rem; }
+.side { padding: 1.5rem; }
+#stepText { color: var(--soft); margin-bottom: 1.25rem; text-wrap: pretty; }
+#note:not(:empty) { margin-bottom: .4rem; font-size: 1.25rem; line-height: 1.3; font-weight: 700; letter-spacing: -.012em; text-wrap: balance; }
+.panel h2 { font-size: 1.375rem; margin-bottom: .5rem; }
+.panel h3 { margin: 1.5rem 0 .4rem; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: .35rem 1.25rem; margin-top: 1rem; }
 .facts dt { color: var(--soft); }
-.facts dd { font-weight: 500; }
+.facts dd { font-weight: 600; }
+.sum { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
+.origin { display: flex; flex-wrap: wrap; gap: .15rem .6rem; align-items: baseline; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--soft); }
+.origin span { min-width: 0; overflow-wrap: anywhere; }
+.origin b { color: var(--ink); font-weight: 600; }
 
-.rows > li { padding: .75rem .6rem; margin: 0 -.6rem; border-bottom: 1px solid var(--line); cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1rem 1rem; }
-.rows > li.on { background: var(--pen-wash); }
-.rows .name { border: 0; background: none; padding: 0; text-align: left; color: var(--soft); font-size: .9375rem; overflow-wrap: anywhere; }
-.rows li.on .name { color: var(--ink); }
-.rows .state { text-align: right; font-size: .875rem; white-space: nowrap; }
-.state .ok { color: var(--good); font-weight: 600; }
-.state .check { color: var(--warn); background: var(--warn-wash); font-weight: 600; padding: .05rem .4rem; border-radius: 2px; }
-.state .not_found { color: var(--bad); font-weight: 600; }
-.rows .value { font-size: 1.125rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
-.rows .value.none { font-weight: 400; color: var(--soft); }
-.ref { font: 600 .6875rem/1 var(--mono); color: var(--pen); vertical-align: super; margin-left: .3em; white-space: nowrap; }
-.cut { position: relative; display: block; overflow: hidden; background: #fff; border: 1px solid var(--edge); justify-self: end; align-self: center; max-width: 100%; }
+.pill { display: inline-block; padding: .2rem .7rem; border-radius: 999px; font-size: .875rem; font-weight: 600; white-space: nowrap; }
+.pill.ok { background: var(--good-wash); color: var(--good); }
+.pill.check { background: var(--hi); color: var(--hi-ink); }
+.pill.not_found { box-shadow: inset 0 0 0 1px var(--line); color: var(--soft); }
+.rows > li { position: relative; border-radius: 8px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1rem; align-items: center; margin: 0 -.75rem; padding: .7rem .75rem; cursor: pointer; }
+.rows > li + li::before, .pairs li + li::before { content: ""; position: absolute; top: 0; left: .75rem; right: .75rem; border-top: 1px solid var(--line); }
+.rows > li.check::before, .rows > li.check + li::before, .rows > li.on::before, .rows > li.on + li::before, .pairs li.on::before, .pairs li.on + li::before { display: none; }
+.rows > li.on { background: var(--wash); }
+.rows > li.check { border-radius: var(--r); margin-bottom: .75rem; background: var(--hi-wash); box-shadow: inset 0 0 0 1px var(--hi); }
+.rows > li.check.on { box-shadow: inset 0 0 0 3px var(--hi); }
+.rows .name { border: 0; background: none; padding: 0; text-align: left; color: var(--soft); font-size: .875rem; overflow-wrap: anywhere; }
+.rows .pill { grid-column: 2; grid-row: 1 / span 2; }
+.rows .check .pill { grid-row: 1; }
+.rows .value { grid-column: 1; font-size: 1.125rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.value.none, .v.none, .reads dd.none { font-weight: 400; color: var(--soft); }
+.cut { position: relative; display: block; overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 6px; max-width: 100%; }
 .cut img { position: absolute; max-width: none; display: block; }
-.why { grid-column: 1 / -1; font-size: .9375rem; color: var(--ink); padding-top: .2rem; }
+.why { grid-column: 1 / -1; font-size: .9375rem; padding-top: .35rem; }
+.more { grid-column: 1 / -1; display: none; gap: .4rem; padding-top: .5rem; font-size: .875rem; color: var(--soft); }
+.rows li.on .more, .rows li.check .more { display: grid; }
 
-.pairs { margin-top: .75rem; }
-.pairs li { display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem minmax(0, 1fr); gap: 0 .75rem; padding: .5rem .6rem; margin: 0 -.6rem; border-bottom: 1px solid var(--line); cursor: pointer; align-items: baseline; }
-.pairs li.on { background: var(--pen-wash); }
+.pairs { margin-top: 1rem; }
+.pairs li { position: relative; border-radius: 8px; display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem minmax(0, 1fr); gap: .1rem .75rem; padding: .6rem .75rem; margin: 0 -.75rem; cursor: pointer; align-items: center; }
+.pairs li.on { background: var(--wash); }
 .pairs li.head { cursor: default; font-size: .875rem; color: var(--soft); align-items: end; }
 .pairs button { grid-column: 1 / -1; border: 0; background: none; padding: 0; text-align: left; font-size: .875rem; color: var(--soft); overflow-wrap: anywhere; }
-.pairs li.on button { color: var(--ink); }
 .pairs .v { font-weight: 600; overflow-wrap: anywhere; }
-.v.none { font-weight: 400; color: var(--soft); }
 .verdict { text-align: center; font-size: .875rem; font-weight: 600; color: var(--good); white-space: nowrap; }
-.verdict.diff { color: var(--warn); background: var(--warn-wash); border-radius: 2px; }
-.reads { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .1rem 1rem; padding: .35rem 0 .2rem; }
+.verdict.diff { color: var(--hi-ink); background: var(--hi); border-radius: 999px; }
+.reads { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .1rem 1rem; padding: .5rem 0 .2rem; }
 .reads dt { font-size: .875rem; color: var(--soft); }
 .reads div { min-width: 0; }
-.reads dd { font-size: 1.25rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
-.reads dd.none { font-size: 1.125rem; font-weight: 400; color: var(--soft); }
-.reads .cut { margin-top: .35rem; justify-self: start; }
-mark { background: var(--warn-wash); color: var(--warn); box-shadow: inset 0 -2px 0 currentColor; }
+.reads dd { font-size: 1.375rem; font-weight: 700; line-height: 1.3; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.reads dd.none { font-size: 1.125rem; }
+.reads .cut { margin-top: .45rem; }
+mark { background: var(--hi); color: var(--hi-ink); border-radius: 3px; padding: 0 .06em; }
 .io { font: .8125rem/1.6 var(--mono); }
-.io li { display: grid; grid-template-columns: 3.2em minmax(0, 1fr) auto; gap: .75rem; padding: .05rem .5rem; margin: 0 -.5rem; }
-.io.out li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: .2rem .5rem; cursor: pointer; }
-.io li.on, .io li.hit { background: var(--pen-wash); }
-.io b { color: var(--pen); font-weight: 600; }
+.io li { display: grid; grid-template-columns: 3.2em minmax(0, 1fr) auto; gap: .75rem; padding: .1rem .75rem; margin: 0 -.75rem; border-radius: 6px; }
+.io.out li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: .3rem .75rem; cursor: pointer; }
+.io li.on, .io li.hit { background: var(--wash); }
+.io b { color: var(--link); font-weight: 600; }
 .io.in b { text-align: right; }
 .io span { overflow-wrap: anywhere; }
 .io button { font: inherit; text-align: left; border: 0; background: none; padding: 0; overflow-wrap: anywhere; }
 
-main section.block { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--edge); }
-.block > p { max-width: 46rem; margin-top: .4rem; }
-table { width: 100%; border-collapse: collapse; margin-top: 1.25rem; }
+/* ---------- Live run ---------- */
+main > section.block { margin-top: 5rem; scroll-margin-top: 1.5rem; }
+.block > p { max-width: 44rem; margin-top: .6rem; color: var(--soft); font-size: 1.0625rem; }
+.block > p.small { max-width: none; margin-top: 1rem; font-size: .9375rem; }
+.form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 2.5rem; margin-top: 1.75rem; align-items: start; }
+legend, .legend { display: block; font-weight: 700; font-size: 1.125rem; margin-bottom: .75rem; }
+legend .soft { font-weight: 400; font-size: 1rem; }
+.pick { position: relative; }
+.pick .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--zone); border-radius: 999px; }
+.pick .seg label { position: relative; display: grid; place-items: center; min-height: 2.75rem; padding: .3rem .75rem; border-radius: 999px; font-weight: 600; color: var(--soft); text-align: center; line-height: 1.25; cursor: pointer; overflow-wrap: anywhere; }
+.pick .seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pick .seg label:has(input:checked) { background: var(--on); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.pick .seg label:has(input:focus-visible) { outline: 3px solid var(--link); outline-offset: 2px; }
+.pick .seg label:has(input:disabled) { opacity: .5; cursor: not-allowed; }
+.drop { position: relative; display: grid; place-items: center; align-content: center; gap: .15rem; min-height: 11rem; margin-top: .75rem; padding: 1.25rem; border: 2px dashed var(--edge); border-radius: var(--r); background: var(--zone); text-align: center; }
+.drop.over, .drop:hover { border-color: var(--link); background: var(--wash); }
+.drop:has(input:focus-visible) { outline: 3px solid var(--link); outline-offset: 2px; }
+.drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.drop svg { width: 2.25rem; height: 2.25rem; margin-bottom: .4rem; color: var(--link); }
+.drop b { font-size: 1.0625rem; font-weight: 700; overflow-wrap: anywhere; }
+.picked { margin-top: .75rem; padding: 1.1rem 1.25rem; border-radius: var(--r); background: var(--zone); }
+.warnbox { margin-top: 1rem; }
+.warnbox p + p { margin-top: .5rem; }
+.warnbox strong { font-weight: 700; }
+.edit { border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
+.edit li { display: grid; grid-template-columns: minmax(0, 1fr) 6.75rem 2.75rem; align-items: center; padding: .2rem .25rem .2rem .4rem; }
+.edit li + li { border-top: 1px solid var(--line); }
+.edit input, .edit select { width: 100%; min-height: 2.75rem; padding: .35rem .6rem; background: transparent; border: 1px solid transparent; border-radius: 8px; }
+.edit select { appearance: none; -webkit-appearance: none; padding-right: 1.75rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23626580' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") right .5rem center / 1rem no-repeat; color: var(--soft); cursor: pointer; }
+.edit option { color: var(--ink); background: var(--card); }
+.edit input:hover, .edit select:hover { background-color: var(--zone); }
+.edit input:focus, .edit select:focus { outline: 2px solid var(--link); outline-offset: -1px; background-color: var(--card); }
+.edit .desc { grid-column: 1 / -1; padding-right: .4rem; }
+.edit .fdesc { min-height: 2.25rem; padding-block: .1rem; font-size: .9375rem; color: var(--soft); }
+.edit .desc .link { margin: 0 calc(.6rem + 1px); padding: .1rem 0 .45rem; font-weight: 400; color: var(--soft); }
+.edit .rm { width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: none; font-size: 1.375rem; line-height: 1; color: var(--soft); }
+.edit .rm:hover { background: var(--bad-wash); color: var(--bad); }
+.edit [aria-invalid=true] { border-color: var(--bad); background-color: var(--bad-wash); }
+.bar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: 1rem; }
+#run { width: 100%; }
+.status:not(:empty), #liveState { margin-top: 1rem; padding: 1rem 1.25rem; border-radius: var(--r); background: var(--zone); }
+.status .title { font-weight: 700; }
+.status.err { background: var(--bad-wash) !important; }
+.status.err .title { color: var(--bad); }
+.status .btn, #liveState .btn { margin-top: .75rem; }
+progress { display: block; width: 100%; height: 6px; margin-top: .75rem; accent-color: var(--link); }
+
+/* ---------- Test results ---------- */
+.nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin-top: 1.75rem; border-radius: calc(var(--r) + 6px); overflow: hidden; background: var(--line); border: 1px solid var(--line); }
+.nums div { padding: 1.5rem; background: var(--card); display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .35rem; }
+.nums div.key { background: var(--hi); color: var(--hi-ink); }
+.nums dd { font-size: clamp(1.75rem, 3.4vw, 2.75rem); font-weight: 700; line-height: 1; letter-spacing: -.03em; }
+.nums dt { color: var(--soft); font-size: .9375rem; line-height: 1.4; }
+.nums .key dt { color: inherit; }
+details { margin-top: 1.5rem; border: 1px solid var(--line); border-radius: calc(var(--r) + 6px); background: var(--card); }
+summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 3.5rem; padding: .9rem 1.5rem; border-radius: inherit; font-weight: 600; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; flex: none; width: 1.25rem; height: 1.25rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23626580' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") center / contain no-repeat; transition: transform .2s; }
+details[open] summary::after { transform: rotate(180deg); }
+summary:hover { background: var(--zone); }
+details > :not(summary) { margin-inline: 1.5rem; }
+details > table { width: calc(100% - 3rem); }
+details > p { margin-bottom: 1rem; }
+.counts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .3rem 1.25rem; margin-top: 1rem; }
+.counts dt { font-weight: 700; font-size: 1.125rem; text-align: right; white-space: nowrap; }
+.counts dd { align-self: center; }
+table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; }
 th { text-align: left; font-weight: 600; vertical-align: bottom; }
 thead th { padding: 0 1rem .5rem 0; border-bottom: 1px solid var(--edge); }
 tbody th, td { padding: .6rem 1rem .6rem 0; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
 tbody th { font-weight: 500; }
 .mark { display: block; font-size: .875rem; }
 .mark.yes { color: var(--good); } .mark.no { color: var(--bad); font-weight: 600; }
+footer { display: flex; flex-wrap: wrap; gap: .5rem 2rem; justify-content: space-between; margin-top: 5rem; padding: 1.5rem 0 3rem; border-top: 1px solid var(--line); color: var(--soft); }
 
-.counts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .3rem 1.25rem; margin-top: 1rem; }
-.counts dt { font-weight: 600; font-size: 1.125rem; text-align: right; white-space: nowrap; }
-.counts dd { align-self: center; }
-#liveState { margin-top: 1rem; }
-#liveState .btn { margin-top: .75rem; }
-.form { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 2rem; margin-top: 1.5rem; align-items: start; }
-legend { font-weight: 600; margin-bottom: .5rem; }
-.pick label { display: flex; gap: .6rem; align-items: center; min-height: 2.75rem; }
-.pick input[type=radio] { width: 1.15rem; height: 1.15rem; accent-color: var(--pen); flex: none; }
-input[type=file] { width: 100%; padding: .7rem; border: 1px dashed var(--edge); border-radius: 3px; background: var(--sheet); }
-.warnbox { margin-top: 1rem; }
-.warnbox strong { font-weight: 600; }
-.warnbox p + p { margin-top: .5rem; }
-.edit li { display: grid; grid-template-columns: minmax(0, 1fr) 7rem auto; gap: .1rem .5rem; padding: .6rem 0 .3rem; border-bottom: 1px solid var(--line); }
-.edit li:first-child { padding-top: 0; }
-.edit input, .edit select { width: 100%; min-height: 2.75rem; padding: .35rem .6rem; background: var(--sheet); border: 1px solid var(--edge); border-radius: 3px; }
-.edit .desc { grid-column: 1 / -1; }
-.edit .fdesc { margin: .3rem 0; }
-.edit [aria-invalid=true] { border-color: var(--bad); border-width: 2px; }
-.bar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: 1rem; }
-.status { margin-top: 1rem; min-height: 1.5rem; }
-.status .title { font-weight: 600; }
-.status.err .title { color: var(--bad); }
-progress { display: block; width: 100%; height: 6px; margin-top: .5rem; accent-color: var(--pen); }
-footer { margin-top: 4rem; padding: 1.25rem 0 2.5rem; border-top: 1px solid var(--line); color: var(--soft); font-size: .9375rem; }
-
+@media (min-width: 52.01rem) { .side { min-height: 40rem; } }
+@media (min-width: 52.01rem) and (min-height: 42rem) { .form > div:first-child { position: sticky; top: 1.5rem; } }
+@media (max-width: 64rem) { .steps span { display: none; } .steps button { padding-inline: .75rem; } }
 @media (max-width: 52rem) {
   .wrap { padding: 0 1rem; }
-  header { padding: 1rem 0 1rem; }
-  .brand { margin-bottom: .6rem; }
-  .samples .btn { flex: 1 1 auto; padding: .5rem .6rem; }
-  .steps { grid-template-columns: repeat(5, auto); justify-content: space-between; }
-  .steps button { padding-right: 0; } .steps i { display: none; }
-  .steps b { font-size: .9375rem; } .steps span { font-size: .75rem; }
-  .stepline { padding-bottom: .75rem; flex-direction: column; gap: .35rem; }
-  .bench, .form { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
-  .pairs li { grid-template-columns: minmax(0, 1fr) 5rem minmax(0, 1fr); gap: 0 .5rem; }
-  .viewer { top: 0; max-height: 46vh; z-index: 2; margin: 0 -1rem; border-width: 1px 0; }
-  .rows > li, .io.out li, .pairs li { scroll-margin-top: calc(46vh + 1rem); }
+  .top { padding: .5rem 0; } .top nav { gap: 1.1rem; }
+  .hero { grid-template-columns: minmax(0, 1fr); padding: 1rem 0 1.25rem; gap: 1.1rem; }
+  .hero p { font-size: 1.0625rem; margin-top: .6rem; }
+  #stage { margin: 0 -1rem; border-width: 1px 0; border-radius: 0; }
+  .desk { border-radius: 0; border-right: 0; border-bottom: 1px solid var(--line); }
+  .choose { padding: .6rem .75rem; }
+  .samples { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .samples button { padding-inline: .5rem; }
+  #play { width: 100%; }
+  .steps button { flex-direction: column; gap: .2rem; justify-content: center; padding: .5rem .15rem; text-align: center; }
+  .steps b { font-size: .8125rem; font-weight: 600; }
+  .bench, .form { grid-template-columns: minmax(0, 1fr); }
+  .form { gap: 2rem; }
+  .desk { position: sticky; top: 0; z-index: 2; }
+  .viewer { position: relative; max-height: 44vh; padding: .75rem; }
+  .side { padding: 1.1rem 1rem; }
+  .rows > li, .io.out li, .pairs li { scroll-margin-top: calc(44vh + 1rem); }
+  .pairs li { grid-template-columns: minmax(0, 1fr) 5.2rem minmax(0, 1fr); gap: .1rem .5rem; }
   .box { margin: -1px; padding: 1px; }
-  .marks .box { outline-width: 1.5px; }
-  .marks .box.on { outline-width: 3px; }
+  .marks .box.on, .marks .box.check.on { outline-width: 2px; }
   [data-step=choice] .words rect.sel { stroke-width: 1; }
   .chip { font-size: .625rem; }
-  main section.block { margin-top: 3rem; }
-  table, tbody, tr { display: block; }
-  thead { display: none; }
+  main > section.block { margin-top: 3.5rem; }
+  .nums { grid-template-columns: 1fr 1fr; } .nums div { padding: 1.1rem 1rem; }
+  summary { padding-inline: 1rem; } details > :not(summary) { margin-inline: 1rem; } details > table { width: auto; }
+  table, tbody, tr { display: block; } thead { display: none; }
   tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem 1rem; padding: .75rem 0; border-bottom: 1px solid var(--line); }
   tbody th, td { padding: 0; border: 0; }
   td[data-label]::before { content: attr(data-label); display: block; font-size: .8125rem; font-weight: 400; color: var(--soft); }
-  .edit li { grid-template-columns: minmax(0, 1fr) 6.5rem; }
-  .edit .rm { grid-column: 2; grid-row: 2; margin: .3rem 0; }
-  .edit .desc { grid-column: 1; align-self: center; }
 }
-@media (max-width: 52rem) and (max-height: 32rem) { .viewer { position: static; max-height: 80vh; } .rows > li, .io.out li, .pairs li { scroll-margin-top: 1rem; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+@media (max-width: 52rem) and (max-height: 32rem) { .desk { position: static; } .viewer { max-height: 85vh; } .rows > li, .io.out li, .pairs li { scroll-margin-top: 1rem; } }
+@media (max-width: 23rem) { .steps b { font-size: .6875rem; } .steps i { width: 1.4rem; height: 1.4rem; line-height: 1.2rem; } .top nav a:first-child { display: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
 <div class="wrap">
-<header>
-  <p class="brand">Docpointer</p>
-  <h1>The AI points to the words. It does not type them.</h1>
-  <p class="lead">Our server copies each value from the words that OCR read on the page. A second AI read of the page image checks it, and a difference gives “Check”.</p>
+<header class="top">
+  <p class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#cbd5fb"/><path d="M7 9h14M7 14h6M7 19h4" stroke="#4a5aa8" stroke-width="2.4" stroke-linecap="round"/><rect x="15" y="12" width="8" height="8" rx="2" fill="#fbdf8e"/></svg>Docpointer</p>
+  <nav aria-label="Page"><a href="#results">Test results</a><a href="https://github.com/jayantbansal21/docpointer" rel="noopener">Code</a></nav>
 </header>
 <main>
-  <section aria-label="Sample documents" class="choose">
-    <div class="samples" id="samples" role="group" aria-label="Choose a document"></div>
-    <p id="note"></p>
-  </section>
+  <div class="hero">
+    <div>
+      <h1>Each value shows where it comes from</h1>
+      <p>Docpointer reads invoices and receipts. The AI points to words on the page and does not type them. A second read checks each value, and a difference gives “Check”.</p>
+    </div>
+    <button type="button" class="btn main big" id="tryOwn">Try your own document</button>
+  </div>
 
   <section aria-label="Extraction, step by step" id="stage">
+    <div class="choose">
+      <div class="samples" id="samples" role="group" aria-label="Choose a sample document"></div>
+      <button type="button" class="btn" id="play">Play the steps</button>
+    </div>
     <ol class="steps" id="steps"></ol>
-    <div class="stepline"><p id="stepText"></p><button type="button" class="link" id="play">Play the steps</button></div>
     <div class="bench">
-      <div class="viewer" id="viewer" tabindex="0" role="region" aria-label="Document pages" data-step="page"></div>
-      <div class="panel" id="panel" tabindex="-1"></div>
+      <div class="desk"><div class="viewer" id="viewer" tabindex="0" role="region" aria-label="Document pages" data-step="page"></div></div>
+      <div class="side">
+        <p id="note"></p>
+        <p id="stepText"></p>
+        <div class="panel" id="panel" tabindex="-1"></div>
+      </div>
     </div>
   </section>
 
-  <section class="block" id="compare" aria-labelledby="compareTitle" hidden>
-    <h2 id="compareTitle">What does each read get right alone?</h2>
-    <p id="compareText"></p>
-    <dl class="counts" id="compareCounts"></dl>
-    <table id="compareTable">
-      <thead><tr><th scope="col">Field</th><th scope="col">Printed on the page</th><th scope="col">Copied from the words</th><th scope="col">Second read</th></tr></thead>
-      <tbody id="compareRows"></tbody>
-    </table>
-    <p id="compareSum"></p>
-  </section>
-
   <section class="block" id="live" aria-labelledby="liveTitle">
-    <h2 id="liveTitle">Run it live</h2>
-    <p id="liveIntro">Change the fields or use your own file. The result opens in the view above.</p>
+    <h2 id="liveTitle">Run it on your own document</h2>
+    <p id="liveIntro">Choose a file and the fields to find. The result opens in the view above.</p>
     <div id="liveState" role="status" hidden></div>
     <form class="form" id="form" novalidate>
-      <fieldset id="fieldsSet">
-        <legend>Fields to find <span class="soft" id="count"></span></legend>
-        <ul class="edit" id="edit"></ul>
-        <div class="bar"><button type="button" class="btn" id="add">Add a field</button></div>
-      </fieldset>
       <div>
         <fieldset class="pick" id="sourceSet">
           <legend>Document</legend>
-          <label id="useSampleLabel"><input type="radio" name="source" value="sample" id="useSample" checked> <span id="useSampleText">Sample</span></label>
-          <label><input type="radio" name="source" value="file" id="useFile"> <span>Your own file</span></label>
-          <div id="fileArea" hidden>
+          <div class="seg">
+            <label id="useSampleLabel"><input type="radio" name="source" value="sample" id="useSample" checked> <span id="useSampleText">Sample</span></label>
+            <label><input type="radio" name="source" value="file" id="useFile"> <span>Your own file</span></label>
+          </div>
+          <p class="picked" id="sampleArea"></p>
+          <div id="fileArea" class="drop" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+            <b id="fileName">Drop a file here, or choose one</b>
+            <span class="soft small" id="fileInfo">PDF, PNG or JPEG</span>
             <label class="vh" for="file">File</label>
-            <input type="file" id="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg">
+            <input type="file" id="file" accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp">
           </div>
         </fieldset>
-        <div class="warnbox small">
-          <p><strong>Do not upload private documents.</strong> <span id="privacy"></span></p>
-          <p class="soft" id="limits"></p>
-        </div>
-        <div class="bar"><button type="submit" class="btn main" id="run">Run live</button></div>
+        <div class="bar"><button type="submit" class="btn main big" id="run">Run live</button></div>
         <div class="status" id="status" role="status"></div>
+        <div class="warnbox small soft">
+          <p><strong>Do not upload private documents.</strong> <span id="privacy"></span></p>
+          <p id="limits"></p>
+        </div>
       </div>
+      <fieldset id="fieldsSet">
+        <legend>Fields to find <span class="soft" id="count"></span></legend>
+        <ul class="edit" id="edit"></ul>
+        <div class="bar"><button type="button" class="btn" id="add">Add a field</button><button type="button" class="link" id="reset" hidden>Use the fields of the sample</button></div>
+      </fieldset>
     </form>
   </section>
+
+  <section class="block" id="results" aria-labelledby="resultsTitle">
+    <h2 id="resultsTitle">It marked 17 of 18 wrong values</h2>
+    <p>We tested the complete system on 30 synthetic documents with 301 fields. 20 of the documents had blur and noise.</p>
+    <dl class="nums">
+      <div class="key"><dt>wrong values marked “Check”. The other one had only wrong spaces</dt><dd>17 of 18</dd></div>
+      <div><dt>correct values marked “Check” without need</dt><dd>7</dd></div>
+      <div><dt>median time for one document, on a laptop</dt><dd>2.8 s</dd></div>
+      <div><dt>OpenAI cost for one document</dt><dd>$0.0006</dd></div>
+    </dl>
+    <p class="small">Synthetic documents are easier to control than real scans. Real documents can give a different result.</p>
+    <details id="compare" hidden>
+      <summary id="compareTitle">Compare the two reads of this sample</summary>
+      <p id="compareText"></p>
+      <dl class="counts" id="compareCounts"></dl>
+      <table id="compareTable">
+        <thead><tr><th scope="col">Field</th><th scope="col">Printed on the page</th><th scope="col">Copied from the words</th><th scope="col">Second read</th></tr></thead>
+        <tbody id="compareRows"></tbody>
+      </table>
+      <p id="compareSum"></p>
+    </details>
+  </section>
 </main>
-<footer>Docpointer is a demo of one idea. The sample documents are synthetic.</footer>
+<footer><span>Docpointer is a demo of one idea. The sample documents are synthetic.</span><a href="https://github.com/jayantbansal21/docpointer" rel="noopener">Read the code on GitHub</a></footer>
 </div>
 <script>
 "use strict";
@@ -346,7 +431,7 @@ const STEPS = [
   { id: "result", name: "Result", who: "our server", text: "A value is OK only when both reads agree. Select a value to see its source." },
 ];
 const FALLBACK = { max_fields: 20 };
-const S = { samples: [], sample: null, saved: null, view: null, step: "result", sel: null, hover: null, limits: null, live: "starting", fromFiles: false, unsaved: null, fields: [], ticket: 0, busy: false, lost: null };
+const S = { samples: [], sample: null, saved: null, view: null, step: "result", sel: null, hover: null, limits: null, live: "starting", fromFiles: false, unsaved: null, fields: [], ticket: 0, busy: false, lost: null, dirty: false, lastLive: null };
 
 /* ---------- Network ---------- */
 class ApiError extends Error {
@@ -419,7 +504,9 @@ function readResult(r) {
 }
 
 /* ---------- Document view ---------- */
+function fade(node) { if (!calm.matches && node.animate) node.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "ease-out" }); }
 function drawPages() {
+  fade($("viewer"));
   const v = $("viewer");
   v.replaceChildren(); v.scrollTop = 0;
   const { pages, words, fields } = S.view.result;
@@ -428,8 +515,8 @@ function drawPages() {
   for (const p of pages) {
     const page = el("div", { class: "page", "data-page": p.number });
     page.style.aspectRatio = p.width + " / " + p.height;
-    /* A long receipt gets a narrow column, so it does not become too tall. */
-    page.style.width = Math.min(100, 150 * p.width / p.height) + "%";
+    /* A full page fits in the window. A long receipt keeps a readable width and scrolls. */
+    page.style.width = `min(100%, max(${p.width < p.height / 2 ? 20 : 26}rem, calc((100vh - 4rem) * ${(p.width / p.height).toFixed(4)})))`;
     if (p.preview) { const img = el("img", { alt: "Page " + p.number + " of the document" }); img.src = p.preview; page.append(img); }
     const mine = words.filter(w => w.page === p.number);
     const svg = layer("words"), veil = layer("veil"), path = document.createElementNS(SVG, "path");
@@ -547,13 +634,14 @@ function setStep(id) {
   $("viewer").classList.toggle("marks", id === "second" || id === "result");
   document.querySelectorAll("#steps button").forEach(b => { if (b.dataset.id === id) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
   $("stepText").textContent = STEPS.find(s => s.id === id).text;
-  drawPanel();
+  $("note").textContent = S.saved && S.view && S.view.kind === "saved" && (id === "second" || id === "result") ? misread(S.saved) : "";
+  drawPanel(); fade($("panel"));
   if (id === "second" || id === "result") showFirstCheck();
 }
 function drawSteps() {
   $("steps").replaceChildren(...STEPS.map((s, i) => el("li", {}, el("button", {
     type: "button", "data-id": s.id, onclick: () => { stopPlay(); setStep(s.id); },
-  }, el("b", {}, el("i", {}, (i + 1) + ". "), s.name), el("span", {}, s.who)))));
+  }, el("i", {}, String(i + 1)), el("div", {}, el("b", {}, s.name), el("span", {}, s.who))))));
 }
 
 /* ---------- Panel ---------- */
@@ -568,16 +656,17 @@ function origin() {
   const bits = [seconds(total)];
   if (u) bits.push((Number(u.input_tokens) + Number(u.output_tokens)).toLocaleString("en-US") + " tokens", money(Number(u.cost_usd)), String(u.model));
   return el("div", { class: "origin small" },
-    el("span", { class: "tag " + kind }, kind === "live" ? "Live result" : "Saved result"),
+    el("b", {}, kind === "live" ? "Live result" : "Saved result"),
     el("span", {}, kind === "live" ? S.view.title + ", " + time : "from a real run, " + time),
-    el("span", { class: "soft" }, bits.join(" · ")),
-    kind === "live" && S.saved && el("button", { type: "button", class: "link", onclick: () => { openView("saved"); } }, "Show the saved result"));
+    el("span", {}, bits.join(" · ")),
+    kind === "live" ? S.saved && el("button", { type: "button", class: "link", onclick: () => { openView("saved"); } }, "Show the saved result")
+      : S.lastLive && el("button", { type: "button", class: "link", onclick: () => { openView("live", S.lastLive); } }, "Show your live result"));
 }
 function drawPanel() {
   const p = $("panel");
   if (!S.view) return;
   const r = S.view.result;
-  const kids = [origin()];
+  const kids = [];
   if (S.step === "page") {
     kids.push(el("h2", {}, "File checked"), facts([
       ["Pages", String(r.pages.length)],
@@ -610,10 +699,11 @@ function drawPanel() {
         r.usage && ["Cost, both requests", money(Number(r.usage.cost_usd))]]));
   } else {
     const n = s => r.fields.filter(f => f.status === s).length;
-    kids.push(el("h2", {}, [n("check") && n("check") + " to check", n("ok") + " OK", n("not_found") && n("not_found") + " not found"].filter(Boolean).join(", ")),
-      el("p", { class: "small soft" }, "OK: both reads agree and no other check found a problem. The small numbers are word numbers. The pictures are cut from the page."),
+    kids.push(el("h2", { class: "vh" }, "Result"),
+      el("p", { class: "sum" }, ...[["check", "to check"], ["ok", "OK"], ["not_found", "not found"]].filter(([k]) => n(k)).map(([k, t]) => el("span", { class: "pill " + k }, n(k) + " " + t))),
       el("ul", { class: "rows" }, ...checkFirst(r.fields, f => f.status === "check").map(({ f, i }) => resultRow(f, i))));
   }
+  kids.push(origin());
   p.replaceChildren(...kids);
   paint();
 }
@@ -644,24 +734,19 @@ function readText(text, other, differ, tag, cls) {
   if (from + end < a.length / 2 || from + end === a.length) return el(tag, { class: cls }, text);
   return el(tag, { class: cls }, a.slice(0, from).join(""), el("mark", {}, a.slice(from, a.length - end).join("")), a.slice(a.length - end).join(""));
 }
-const refs = f => f.word_ids.length ? el("span", { class: "ref" }, el("span", { class: "vh" }, " word "), idText(f.word_ids)) : null;
 function resultRow(f, i) {
-  const li = el("li", rowEvents(i),
-    rowButton(i, f.name, "name"),
-    el("span", { class: "state" }, score(f.score) && el("span", { class: "soft" }, "score " + score(f.score) + "  "), el("span", { class: f.status }, STATUS[f.status])));
+  const li = el("li", { ...rowEvents(i), class: f.status }, rowButton(i, f.name, "name"), el("span", { class: "pill " + f.status }, STATUS[f.status]));
+  const pic = cutout(f, 1.4);
   if (f.differ) {
-    const mine = readText(f.value, f.second, true, "dd", ""), pic = cutout(f, 1.4);
-    if (refs(f)) mine.append(refs(f));
+    const mine = readText(f.value, f.second, true, "dd", "");
     if (pic) mine.append(pic);
     li.append(el("dl", { class: "reads" }, el("div", {}, el("dt", {}, "Copied from the words"), mine), el("div", {}, el("dt", {}, "Second read"), readText(f.second, f.value, true, "dd", ""))));
-  } else {
-    li.append(f.value == null ? el("span", { class: "value none" }, "No value") : el("span", { class: "value" }, f.value, refs(f)));
-    const pic = cutout(f, 1);
-    if (pic) li.append(pic);
-  }
+  } else li.append(el("span", { class: f.value == null ? "value none" : "value" }, f.value ?? "No value"));
   const why = f.differ ? [f.value == null ? "OpenAI selected no words, but the second read found a value. Look at the page." : f.second == null ? "The second read did not find this value. Compare it with the picture." : "The two reads are different. Compare them with the picture.", ...f.reasons.filter(t => !isReadReason(t))]
     : f.status === "not_found" && !f.reasons.length ? ["Neither read found this field on the page."] : f.reasons;
   if (why.length) li.append(el("div", { class: "why" }, ...why.map(t => el("p", {}, t))));
+  /* The source of the value: open for a selected row and for a row to check. */
+  if (f.word_ids.length) li.append(el("div", { class: "more" }, !f.differ && pic, el("span", {}, (f.word_ids.length === 1 ? "Word " : "Words ") + idText(f.word_ids) + (score(f.score) ? ", OCR score " + score(f.score) : ""))));
   return li;
 }
 function cutout(f, zoom) {
@@ -704,19 +789,23 @@ async function pickSample(s) {
   const mine = ++S.ticket;
   S.sample = s; S.saved = null; S.unsaved = null;
   document.querySelectorAll("#samples button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === s.id)));
-  $("note").textContent = s.note || "";
-  $("useSampleText").textContent = "Sample: " + s.title;
-  if (!S.busy && $("useSample").checked) setFields(s.fields || []);
+  $("note").textContent = "";
+  $("useSampleText").textContent = s.title;
+  $("sampleArea").textContent = (s.note ? s.note + " " : "") + "The live run uses this sample with the fields that you choose.";
+  sampleFields(); clearStatus();
   $("compare").hidden = true;
-  showEmpty("The document loads", "");
+  /* On a fast network the last document stays until the next one is ready, so the page does not jump. */
+  stopPlay();
+  const slow = setTimeout(() => { if (mine === S.ticket) showEmpty("The document loads", ""); }, S.view ? 400 : 0);
   try {
     const id = encodeURIComponent(s.id), [d] = await saved("/v1/samples/" + id, id + "/saved.json");
+    clearTimeout(slow);
     if (mine !== S.ticket) return;
     d.result = readResult(d.result);
     S.saved = d;
-    $("note").replaceChildren((s.note || "") + " ", el("strong", {}, misread(d)));
     openView("saved"); drawCompare();
   } catch (e) {
+    clearTimeout(slow);
     if (mine !== S.ticket) return;
     if (e instanceof ApiError && e.status === 404) {
       noSaved(s);
@@ -735,7 +824,7 @@ function misread(d) {
 }
 function noSaved(s) {
   const text = { ready: "You can run it live now.", starting: "You can run it live when the server is ready.", off: "Choose a different sample." }[S.live];
-  showEmpty("This sample has no saved result", text, S.live === "ready" ? "Run this sample live" : null, () => { $("useSample").checked = true; sourceChanged(); setFields(s.fields || []); go(); });
+  showEmpty("This sample has no saved result", text, S.live === "ready" ? "Run this sample live" : null, () => { $("useSample").checked = true; sourceChanged(); S.dirty = false; sampleFields(); go(); });
   S.unsaved = s;
 }
 
@@ -747,7 +836,8 @@ function drawCompare() {
   const list = names.map(n => ({ n, f: res.get(n), t: second.get(n), one: pointed[n] === true, two: second.get(n).correct === true, check: res.get(n).status === "check" }));
   const count = test => list.filter(test).length, all = names.length;
   const wrong = count(x => !x.one), caught = count(x => !x.one && x.check), extra = count(x => x.one && x.check);
-  $("compareText").textContent = "We know the correct values of this sample, “" + d.title + "”. This is the saved run.";
+  $("compareTitle").textContent = "Compare the two reads of the sample “" + d.title + "”";
+  $("compareText").textContent = "We know the correct values of this sample. This is the saved run.";
   $("compareCounts").replaceChildren(...[
     [count(x => x.one) + " of " + all, "correct values from the words alone"],
     [count(x => x.two) + " of " + all, "correct values from the second read alone"],
@@ -786,15 +876,22 @@ function addField(f = {}) {
   const li = el("li", {},
     el("div", {}, el("label", { class: "vh", for: id + "n" }, "Field name"), name),
     el("div", {}, el("label", { class: "vh", for: id + "k" }, "Kind"), kind),
-    el("button", { type: "button", class: "btn rm", onclick: () => {
+    el("button", { type: "button", class: "rm", title: "Remove", onclick: () => {
       const near = li.nextElementSibling || li.previousElementSibling;
-      li.remove(); countFields();
+      li.remove(); countFields(); changed();
       (near ? near.querySelector(".fname") : $("add")).focus();
-    } }, "Remove", el("span", { class: "vh" }, " this field")),
+    } }, el("span", { "aria-hidden": "true" }, "×"), el("span", { class: "vh" }, "Remove this field")),
     el("div", { class: "desc" }, el("label", { class: "vh", for: id + "d" }, "Description"), desc, more));
   $("edit").append(li); countFields();
   return name;
 }
+/* The fields of the sample, but never over fields that the visitor changed. */
+function sampleFields() {
+  if (!S.busy && !S.dirty && S.sample) setFields(S.sample.fields || []);
+  $("reset").hidden = !S.dirty || !S.sample;
+}
+function changed() { S.dirty = true; $("reset").hidden = !S.sample; clearStatus(); }
+function clearStatus() { if (!S.busy) { $("status").className = "status"; $("status").replaceChildren(); } }
 function countFields() {
   const n = $("edit").children.length;
   $("count").textContent = "(" + n + " of " + maxFields() + ")";
@@ -825,7 +922,7 @@ function explain(e) {
     : " Try again later.";
   const saved = " The saved samples still work.";
   const M = {
-    unsupported_file: ["This file type does not work", "Use a PDF, PNG or JPEG file. The server checks the content, not the file name."],
+    unsupported_file: ["This file type does not work", "Use a PDF, PNG or JPEG file. If you have a HEIC photo, save it as JPEG first."],
     file_too_large: ["The file is too large", L.max_file_bytes ? "The limit is " + megabytes(L.max_file_bytes) + ". Use a smaller file." : "Use a smaller file."],
     too_many_pages: ["The document has too many pages", L.max_pages ? "The limit is " + plural(L.max_pages, "page") + ". Use a shorter document." : "Use a shorter document."],
     image_too_large: ["The image has too many pixels", "Make the image smaller and try again."],
@@ -881,7 +978,7 @@ function lock(on) {
   $("fieldsSet").disabled = $("sourceSet").disabled = on;
   $("run").disabled = on || S.live !== "ready";
   $("run").textContent = on ? "Running" : "Run live";
-  if (!on) countFields();
+  if (!on) { sampleFields(); countFields(); }
 }
 function setLive(state) {
   S.live = state;
@@ -889,7 +986,7 @@ function setLive(state) {
   $("form").hidden = $("liveIntro").hidden = state === "off";
   box.hidden = state === "ready";
   if (state === "starting") box.replaceChildren(el("h3", {}, "The live server is starting"), el("p", {}, "This can take a minute after a sleep. You can change the fields now. The saved samples work without the server."));
-  if (state === "off") box.replaceChildren(el("h3", {}, "Live runs are not available now"), el("p", {}, "The live server does not answer. The saved samples above come from real runs and still work."), el("button", { type: "button", class: "btn", onclick: () => findServer() }, "Try again"));
+  if (state === "off") box.replaceChildren(el("h3", {}, "Live runs are not available now"), el("p", {}, "The live server does not answer." + (S.samples.length ? " The saved samples above come from real runs and still work." : "")), el("button", { type: "button", class: "btn", onclick: () => findServer() }, "Try again"));
   $("run").disabled = S.busy || state !== "ready";
   drawLimits();
   if (S.unsaved) noSaved(S.unsaved);
@@ -924,10 +1021,26 @@ async function post(body, key) {
     catch (e) {
       const again = e instanceof NetError || (e instanceof ApiError && [502, 503, 504].includes(e.status));
       if (!again || i >= 2) throw e;
-      say("busy", "The connection is lost", "The page sends the same request again. This does not start a second run.");
+      say("busy", e instanceof NetError ? "The connection is lost" : "The server is busy", "The page sends the same request again. This does not start a second run.");
       await wait(1000 * 2 ** i);
     }
   }
+}
+/* A phone photo is often larger than the limit, so the page makes it smaller before the upload. The browser
+   also turns a WEBP or HEIC file into a JPEG when it can open that type. */
+const PHOTO = /^image\//, KEEP = /^image\/(png|jpeg)$/;
+async function smaller(f) {
+  if (!PHOTO.test(f.type) && !/\.(webp|heic|heif)$/i.test(f.name)) return f;
+  const max = S.limits ? S.limits.max_file_bytes : 5242880;
+  let picture;
+  try { picture = await createImageBitmap(f); } catch { return f; }
+  const { width, height } = picture, k = Math.min(1, 3000 / Math.max(width, height));
+  if (KEEP.test(f.type) && f.size <= max && width * height <= 19e6) { picture.close(); return f; }
+  const c = el("canvas"); c.width = Math.round(width * k); c.height = Math.round(height * k);
+  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(picture, 0, 0, c.width, c.height); picture.close();
+  const blob = await new Promise(done => c.toBlob(done, "image/jpeg", .9));
+  return blob ? new File([blob], f.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }) : f;
 }
 async function go() {
   if (S.busy) return;
@@ -935,11 +1048,14 @@ async function go() {
   try {
     fields = readFields();
     if ($("useFile").checked) {
-      const f = $("file").files[0];
-      if (!f) throw new FormError("Choose a file first.");
-      if (!f.size) throw new FormError("This file is empty. Choose a different file.");
+      const first = $("file").files[0];
+      if (!first) throw new FormError("Choose a file first.");
+      if (!first.size) throw new FormError("This file is empty. Choose a different file.");
+      lock(true); say("busy", "The page prepares the file", "");
+      let f;
+      try { f = await smaller(first); } finally { lock(false); }
       if (S.limits && f.size > S.limits.max_file_bytes) throw new ApiError(413, "file_too_large");
-      body.append("file", f); title = f.name; mark = [f.name, f.size, f.lastModified];
+      body.append("file", f); title = first.name; mark = [first.name, first.size, first.lastModified];
     } else {
       if (!S.sample) throw new FormError("Choose a sample or your own file.");
       body.append("sample_id", S.sample.id); title = S.sample.title; mark = [S.sample.id];
@@ -956,11 +1072,23 @@ async function go() {
   try {
     const job = await post(body, key);
     if (typeof job.id !== "string") throw new ApiError(200, "bad_response", "");
-    await poll({ id: job.id, title, start: Date.now() });
+    const mine = { id: job.id, title, start: Date.now() };
+    remember(mine);
+    await poll(mine);
   } catch (e) {
     if (e instanceof NetError || (e instanceof ApiError && (e.status >= 500 || e.status === 429))) S.lost = { print, key };
     lock(false); fail(e);
   }
+}
+/* After a reload, the page asks for the same job again. */
+function remember(job) {
+  try { if (job) sessionStorage.setItem("job", JSON.stringify(job)); else sessionStorage.removeItem("job"); } catch { /* storage can be off */ }
+}
+function resumeJob() {
+  let job = null;
+  try { job = JSON.parse(sessionStorage.getItem("job")); } catch { /* no job */ }
+  if (!job || typeof job.id !== "string" || !(Date.now() - job.start < 3600000) || S.busy) return;
+  lock(true); say("busy", "Your run continues", "The page asks for the result."); poll(job);
 }
 const PATIENCE = 120000;
 async function poll(job) {
@@ -976,7 +1104,7 @@ async function poll(job) {
         j = await api("/v1/extractions/" + encodeURIComponent(job.id), {}, 15000); misses = 0;
       } catch (e) {
         const soft = e instanceof NetError || (e instanceof ApiError && e.status >= 500);
-        if (e instanceof ApiError && e.status === 404) throw new ApiError(404, "expired", "");
+        if (e instanceof ApiError && e.status === 404) { remember(null); throw new ApiError(404, "expired", ""); }
         if (e instanceof ApiError && e.status === 429) { gap = Math.max(gap, Math.min(30, e.retryAfter ?? 5) * 1000); }
         else if (!soft) throw e;
         else if (++misses >= 6) return stopWith(() => say("err", "The connection is lost", "The job can still run on the server. Check your network.", "", ["Check the job again", resume]));
@@ -985,12 +1113,16 @@ async function poll(job) {
       if (j && j.state === "done") {
         const result = readResult(j.result);
         S.step = "result";
-        openView("live", { kind: "live", result, at: Date.now(), title: job.title });
+        S.ticket++;  // a sample that still loads must not replace this result
+        S.lastLive = { kind: "live", result, at: Date.now(), title: job.title };
+        remember(null);
+        openView("live", S.lastLive);
         lock(false);
-        say("ok", "The live result is ready", "It took " + seconds(Date.now() - job.start) + ", with the time in the queue.", "", ["Show the result", toStage]);
+        say("ok", "The live result is ready", "It took " + seconds(Date.now() - job.start) + ", with the time in the queue.", "", ["Show the result", () => { if (S.view !== S.lastLive) { S.step = "result"; openView("live", S.lastLive); } toStage(); }]);
         toStage();
         return;
       }
+      if (j && j.state === "failed") remember(null);
       if (j && j.state === "failed") throw new ApiError(200, j.error && j.error.code || "failed", j.error && j.error.message);
       if (Date.now() > until) return stopWith(() => say("err", "The job takes too long", "It did not finish in " + duration((Date.now() - job.start) / 1000) + ". It can still finish on the server.", "", ["Continue to wait", resume]));
       if (j) {
@@ -1005,18 +1137,27 @@ async function poll(job) {
   } catch (e) { stopWith(() => fail(e)); }
 }
 function toStage() {
-  showFirstCheck(document.querySelector(".bench").getBoundingClientRect().top - $("steps").getBoundingClientRect().top);
-  $("steps").scrollIntoView({ block: "start", behavior: calm.matches ? "auto" : "smooth" });
+  showFirstCheck(document.querySelector(".bench").getBoundingClientRect().top - $("stage").getBoundingClientRect().top);
+  $("stage").scrollIntoView({ block: "start", behavior: calm.matches ? "auto" : "smooth" });
   $("panel").focus({ preventScroll: true });
 }
-function sourceChanged() { $("fileArea").hidden = !$("useFile").checked; }
+function sourceChanged() {
+  $("fileArea").hidden = !$("useFile").checked; $("sampleArea").hidden = $("useFile").checked;
+}
+function fileChanged() {
+  clearStatus();
+  const f = $("file").files[0];
+  $("fileName").textContent = f ? f.name : "Drop a file here, or choose one";
+  $("fileInfo").textContent = f ? megabytes(Math.max(f.size, 50000)) + ". Select this area to change it." : "PDF, PNG or JPEG";
+}
+function useOwnFile() { $("useFile").checked = true; sourceChanged(); }
 
 /* ---------- Start ---------- */
 function drawLimits() {
   const L = S.limits;
-  $("privacy").textContent = "The server deletes the file after the job. The result, with its page preview, expires after " + (L ? duration(L.result_ttl_s) : "a limited time") + ". If the server sleeps then, it deletes the result when it starts again. The words, the page images and your field list go to OpenAI.";
+  $("privacy").textContent = "The server deletes the file after the job. The result, with its page preview, expires after " + (L ? duration(L.result_ttl_s) : "a limited time") + ". The words, the page images and your field list go to OpenAI.";
   $("limits").textContent = L
-    ? "PDF, PNG or JPEG. Limits: " + megabytes(L.max_file_bytes) + ", " + plural(L.max_pages, "page") + ", " + plural(L.max_fields, "field") + ". " + plural(L.runs_per_ip_per_hour, "live run") + " each hour for one IP address, " + L.runs_per_day + " each day for all users."
+    ? "English and other Latin text works best. Limits: " + megabytes(L.max_file_bytes) + ", " + plural(L.max_pages, "page") + ", " + plural(L.max_fields, "field") + ". " + plural(L.runs_per_ip_per_hour, "live run") + " each hour for one IP address, " + L.runs_per_day + " each day for all users."
     : S.live === "starting" ? "PDF, PNG or JPEG. The limits appear when the server is ready."
     : "PDF, PNG or JPEG. The page could not load the limits. The server still applies them.";
   countFields();
@@ -1044,14 +1185,25 @@ setStep("result");
 $("play").addEventListener("click", () => { if (player) stopPlay(); else play(); });
 $("viewer").addEventListener("pointerover", probe);
 $("viewer").addEventListener("click", probe);
-$("add").addEventListener("click", () => addField().focus());
-$("form").addEventListener("change", e => { if (e.target.name === "source") sourceChanged(); });
-/* Enter in a text field must not start a run that costs money. */
-$("edit").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT") e.preventDefault(); });
+$("add").addEventListener("click", () => { addField().focus(); changed(); });
+$("edit").addEventListener("input", changed);
+$("reset").addEventListener("click", () => { S.dirty = false; sampleFields(); $("edit").querySelector(".fname").focus(); });
+$("tryOwn").addEventListener("click", () => {
+  if (S.busy) { $("live").scrollIntoView(); return; }
+  useOwnFile(); clearStatus(); $("live").scrollIntoView(); $("file").focus({ preventScroll: true });
+});
+$("file").addEventListener("change", fileChanged);
+for (const t of ["dragenter", "dragover"]) $("fileArea").addEventListener(t, () => $("fileArea").classList.add("over"));
+for (const t of ["dragleave", "drop"]) $("fileArea").addEventListener(t, () => $("fileArea").classList.remove("over"));
+/* A file that misses the drop area must not replace the page. */
+for (const t of ["dragover", "drop"]) addEventListener(t, e => { if (e.target !== $("file")) e.preventDefault(); });
+$("form").addEventListener("change", e => { if (e.target.name === "source") { sourceChanged(); clearStatus(); } });
+/* Enter in a field must not start a run that costs money. */
+$("form").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.type !== "file" && /^(INPUT|SELECT)$/.test(e.target.tagName)) e.preventDefault(); });
 $("form").addEventListener("submit", e => { e.preventDefault(); go(); });
 setFields([]); sourceChanged(); drawLimits();
 $("run").disabled = true;
-loadSamples();
+loadSamples().then(resumeJob);
 })();
 </script>
 </body>

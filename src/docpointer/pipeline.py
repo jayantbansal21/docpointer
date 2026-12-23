@@ -27,11 +27,11 @@ def run(data: bytes, fields: list[FieldSpec], settings: Settings) -> ExtractionR
     signal.alarm(settings.file_timeout_s)
     try:
         images = load_pages(data, settings)
-        pages = [preview(image, number) for number, image in enumerate(images, start=1)]
     finally:
         signal.alarm(0)
     mark("file")
-    words = read_words(images, settings.ocr_threads)
+    words = read_words(images, settings.ocr_threads)  # this also makes the page images straight
+    pages = [preview(image, number) for number, image in enumerate(images, start=1)]
     mark("ocr")
     if not words:
         raise ExtractionError("no_text", "The OCR found no text in this file.")

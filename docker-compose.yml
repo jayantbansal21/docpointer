@@ -42,6 +42,7 @@ services:
     <<: *app
     command: ["python", "-m", "docpointer.worker"]
     restart: unless-stopped
+    stop_grace_period: 10s
     depends_on:
       migrate: { condition: service_completed_successfully }
 

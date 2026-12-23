@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 Kind = Literal["text", "money", "date", "number"]
 Status = Literal["ok", "check", "not_found"]
@@ -26,6 +26,8 @@ class Word(BaseModel):
 
 
 class FieldSpec(BaseModel):
+    model_config = ConfigDict(extra="forbid")  # "type" instead of "kind" must not pass
+
     name: str = Field(min_length=1, max_length=60)
     description: str = Field(default="", max_length=200)
     kind: Kind = "text"

@@ -26,6 +26,13 @@ QUEUE_RETRY_S = 10
 # The worker stops a job at job_timeout_s. The lease is longer, so it ends only when the worker is gone.
 LEASE_MARGIN_S = 15
 SUBMIT_LOCK_ID = 7_310_002
+# The pipeline finds these errors before it sends a paid request.
+UNPAID_ERRORS = {
+    "unsupported_file", "file_too_large", "too_many_pages", "image_too_large", "broken_file", "no_text",
+    "too_much_text", "model_not_configured",
+}  # fmt: skip
+# Unpaid runs use the worker too, so one address can have this many times the limit of runs in total.
+UNPAID_FACTOR = 3
 
 
 class LimitReached(Exception):
@@ -89,7 +96,7 @@ class Store:
     def submit(
         self, client: str, document: bytes, fields: list[FieldSpec], idempotency_key: str | None = None
     ) -> tuple[UUID, str]:
-        """Add a job and return its id and state. A repeated key returns the first job."""
+        """Add a job and return its id and state. A repeated key returns the first job, if it did not fail."""
         fields_json = FIELD_LIST.dump_json(fields)
         request_hash = hashlib.sha256(hashlib.sha256(document).digest() + fields_json).digest()
         with self._pool.connection() as conn:
@@ -99,8 +106,9 @@ class Store:
             if idempotency_key is not None:
                 conn.execute(
                     "DELETE FROM jobs "
-                    "WHERE client_hash = %s AND idempotency_key = %s AND expires_at <= now()",
-                    (client_hash, idempotency_key),
+                    "WHERE client_hash = %s AND idempotency_key = %s "
+                    "AND (expires_at <= now() OR (state = 'failed' AND request_hash = %s))",
+                    (client_hash, idempotency_key, request_hash),
                 )
                 known = conn.execute(
                     "SELECT id, state, request_hash FROM jobs "
@@ -113,7 +121,7 @@ class Store:
                     return known[0], known[1]
             self._check_limits(conn, client_hash)
             job_id = uuid4()
-            conn.execute("INSERT INTO runs (client_hash) VALUES (%s)", (client_hash,))
+            conn.execute("INSERT INTO runs (client_hash, job_id) VALUES (%s, %s)", (client_hash, job_id))
             conn.execute(
                 "INSERT INTO jobs (id, client_hash, idempotency_key, request_hash, document, fields) "
                 "VALUES (%s, %s, %s, %s, %s, %s)",
@@ -123,15 +131,18 @@ class Store:
 
     def _check_limits(self, conn: psycopg.Connection, client_hash: bytes) -> None:
         settings = self._settings
-        per_ip = conn.execute(
-            "SELECT created_at FROM runs WHERE client_hash = %s AND created_at > now() - %s "
-            "ORDER BY created_at DESC LIMIT %s",
-            (client_hash, HOUR, settings.runs_per_ip_per_hour),
-        ).fetchall()
-        if len(per_ip) >= settings.runs_per_ip_per_hour:
-            raise LimitReached("ip_limit", "You reached the limit for one hour.", _wait_s(per_ip, HOUR))
+        limit = settings.runs_per_ip_per_hour
+        for all_runs, count in ((False, limit), (True, limit * UNPAID_FACTOR)):
+            per_ip = conn.execute(
+                "SELECT created_at FROM runs WHERE client_hash = %s AND created_at > now() - %s "
+                "AND (paid OR %s) ORDER BY created_at DESC LIMIT %s",
+                (client_hash, HOUR, all_runs, count),
+            ).fetchall()
+            if len(per_ip) >= count:
+                raise LimitReached("ip_limit", "You reached the limit for one hour.", _wait_s(per_ip, HOUR))
         per_day = conn.execute(
-            "SELECT created_at FROM runs WHERE created_at > now() - %s ORDER BY created_at DESC LIMIT %s",
+            "SELECT created_at FROM runs WHERE paid AND created_at > now() - %s "
+            "ORDER BY created_at DESC LIMIT %s",
             (DAY, settings.runs_per_day),
         ).fetchall()
         if len(per_day) >= settings.runs_per_day:
@@ -191,12 +202,16 @@ class Store:
         )
 
     def fail(self, job: Job, code: str, message: str) -> bool:
-        return self._update_held(
+        failed = self._update_held(
             job,
             "state = 'failed', error_code = %s, error_message = %s, document = NULL, "
             "expires_at = now() + make_interval(secs => %s)",
             (code, message, self._settings.result_ttl_s),
         )
+        if failed and code in UNPAID_ERRORS:
+            with self._pool.connection() as conn:
+                conn.execute("UPDATE runs SET paid = false WHERE job_id = %s", (job.id,))
+        return failed
 
     def retry(self, job: Job, delay_s: float) -> bool:
         return self._update_held(

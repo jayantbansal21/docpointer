@@ -195,3 +195,39 @@ def test_active_jobs_of_one_client(settings: Settings) -> None:
         store.submit("a", b"y", fields)
     store.submit("b", b"x", fields)
     store.close()
+
+
+def test_a_run_that_fails_before_the_paid_requests_does_not_use_the_limit(store: Store) -> None:
+    for _ in range(5):
+        store.submit("10.0.0.1", b"doc", FIELDS)
+        job = store.claim()
+        assert job and store.fail(job, "no_text", "The OCR found no text in this file.")
+    store.submit("10.0.0.1", b"doc", FIELDS)
+
+
+def test_unpaid_runs_have_their_own_limit(store: Store) -> None:
+    for _ in range(15):
+        store.submit("10.0.0.1", b"doc", FIELDS)
+        job = store.claim()
+        assert job and store.fail(job, "broken_file", "The file is damaged.")
+    with pytest.raises(LimitReached):
+        store.submit("10.0.0.1", b"doc", FIELDS)
+
+
+def test_a_paid_failure_uses_the_limit(store: Store) -> None:
+    for _ in range(5):
+        store.submit("10.0.0.1", b"doc", FIELDS)
+        job = store.claim()
+        assert job and store.fail(job, "model_unavailable", "The model did not answer.")
+    with pytest.raises(LimitReached):
+        store.submit("10.0.0.1", b"doc", FIELDS)
+
+
+def test_a_key_of_a_failed_job_starts_a_new_job(store: Store) -> None:
+    first, _ = store.submit("10.0.0.1", b"doc", FIELDS, "key")
+    job = store.claim()
+    assert job and store.fail(job, "model_unavailable", "The model did not answer.")
+    with pytest.raises(IdempotencyConflict):
+        store.submit("10.0.0.1", b"other", FIELDS, "key")
+    second, state = store.submit("10.0.0.1", b"doc", FIELDS, "key")
+    assert second != first and state == "queued"

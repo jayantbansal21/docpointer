@@ -21,7 +21,7 @@ def database_url() -> str:
         conn.execute(f"DROP DATABASE IF EXISTS {TEST_DATABASE} WITH (FORCE)")
         conn.execute(f"CREATE DATABASE {TEST_DATABASE}")
     url = make_conninfo(server, dbname=TEST_DATABASE)
-    assert migrate(url) == ["001_init.sql"]
+    assert migrate(url) == ["001_init.sql", "002_unpaid_runs.sql"]
     assert migrate(url) == []
     return url
 

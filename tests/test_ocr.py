@@ -1,6 +1,7 @@
+import pytest
 from PIL import Image, ImageDraw, ImageFont
 
-from docpointer.ocr import _in_reading_order, _Piece, _split_label, read_words
+from docpointer.ocr import _in_reading_order, _join_characters, _Piece, _split_label, read_words
 
 
 def piece(text: str, x: float, y: float) -> _Piece:
@@ -40,3 +41,39 @@ def test_real_page():
     assert [w.page for w in words] == [1, 1, 1, 2, 2, 2]
     assert 0.6 < words[2].box.x0 < 0.7
     assert read_words([Image.new("RGB", (200, 200), "white")]) == []
+
+
+def invoice() -> Image.Image:
+    image = Image.new("RGB", (1200, 900), "white")
+    draw = ImageDraw.Draw(image)
+    font = ImageFont.load_default(34)
+    rows = [
+        ("Subtotal amount", "$1,240.00"),
+        ("Sales tax amount", "$96.00"),
+        ("Total amount due", "$1,336.00"),
+    ]
+    for i, (label, value) in enumerate(rows):
+        draw.text((100, 380 + 60 * i), label, font=font, fill="black")
+        draw.text((900, 380 + 60 * i), value, font=font, fill="black")
+    return image
+
+
+@pytest.mark.parametrize("angle", [0, 5, -5, 12, 90, 180, 270])
+def test_a_tilted_or_turned_page_becomes_straight(angle: int):
+    pages = [invoice().rotate(angle, Image.Resampling.BICUBIC, expand=True, fillcolor="white")]
+    words = read_words(pages)
+    text = " ".join(w.text for w in words)
+    assert text == "Subtotal amount $1,240.00 Sales tax amount $96.00 Total amount due $1,336.00"
+    total = words[-1].box
+    crop = pages[0].crop((
+        int(total.x0 * pages[0].width) - 9, int(total.y0 * pages[0].height) - 9,
+        int(total.x1 * pages[0].width) + 9, int(total.y1 * pages[0].height) + 9,
+    ))  # fmt: skip
+    assert [w.text for w in read_words([crop])] == ["$1,336.00"]
+
+
+def test_digits_of_a_japanese_line_are_joined():
+    pieces = [_Piece(c, 20 * i, 0, 20 * i + 18, 20, 0.9) for i, c in enumerate("2026年3月")]
+    assert texts(_join_characters(pieces)) == ["2026年3月"]
+    colon = [_Piece(c, 20 * i, 0, 20 * i + 18, 20, 0.9) for i, c in enumerate("番号:SK-7")]
+    assert texts(_join_characters(colon)) == ["番", "号", ":", "SK-7"]

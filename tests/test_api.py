@@ -228,6 +228,7 @@ def test_samples_and_limits(client: TestClient) -> None:
 
 def test_ready_only_with_a_database(client: TestClient, settings: Settings, samples: Path) -> None:
     assert client.get("/ready").status_code == 200
+    assert client.head("/health").status_code == client.head("/ready").status_code == 200
     broken = settings.model_copy(update={"database_url": "postgresql://nobody@127.0.0.1:1/nothing"})
     with open_client(broken, samples) as offline:
         assert offline.get("/health").status_code == 200
@@ -302,3 +303,9 @@ def test_unknown_error_has_the_cors_header(settings: Settings) -> None:
     assert response.headers["access-control-allow-origin"] == origin
     assert response.headers["access-control-expose-headers"] == "Retry-After"
     assert preflight.status_code == 200
+
+
+def test_a_final_slash_gives_no_redirect_and_an_unknown_key_is_an_error(client: TestClient) -> None:
+    assert client.post("/v1/extractions/", follow_redirects=False).status_code == 404
+    form = {"sample_id": "receipt", "fields": '[{"name": "total", "type": "money"}]'}
+    assert code(client.post("/v1/extractions", data=form)) == (400, "bad_fields")
