@@ -36,6 +36,9 @@ def fake_run(
         time.sleep(float(argument))
     if command == "die":
         os._exit(1)
+    if command == "abort":
+        signal.signal(signal.SIGABRT, signal.SIG_DFL)
+        os.kill(os.getpid(), signal.SIGABRT)
     if command == "slow_file":
         signal.setitimer(signal.ITIMER_REAL, 0.1)
         time.sleep(60)
@@ -155,7 +158,14 @@ def test_log_line_of_a_job(worker: Worker, store: Store, caplog: pytest.LogCaptu
 
 
 @pytest.mark.parametrize(
-    ("order", "code"), [("hang", "timeout"), ("die", "internal_error"), ("slow_file", "broken_file")]
+    ("order", "code"),
+    [
+        ("hang", "timeout"),
+        ("die", "internal_error"),
+        ("slow_file", "broken_file"),
+        ("abort", "broken_file"),
+        ("paid abort", "internal_error"),
+    ],
 )
 def test_worker_survives_a_bad_pipeline(worker: Worker, store: Store, order: str, code: str) -> None:
     bad = submit(store, order)

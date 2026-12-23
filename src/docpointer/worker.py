@@ -34,6 +34,8 @@ CRASH_WAIT_S = 5
 MAX_START_FAILURES = 5
 # Docker sends SIGKILL 10 seconds after SIGTERM. The release of the job must fit before that.
 STOP_GRACE_S = 7
+# A crash of native code. SIGKILL is not here, because it can be a problem of the server.
+CRASH_SIGNALS = {signal.SIGABRT, signal.SIGSEGV, signal.SIGBUS, signal.SIGILL, signal.SIGFPE}
 PAID = b"paid"  # the child sends it before the first paid request
 SAVE_RETRY_S = 10  # less than the margin of the lease
 
@@ -115,6 +117,13 @@ class PipelineProcess:
             self.kill()
             if code == -signal.SIGALRM:  # the time limit for the file in the pipeline
                 raise ExtractionError("broken_file", "The file takes too long to open.") from None
+            if code is not None and -code in CRASH_SIGNALS and not self.paid:
+                # Before the paid step, only the PDF, image and OCR libraries run native code.
+                log.warning("file_crash", extra={"data": {"exit_code": code}})
+                raise ExtractionError(
+                    "broken_file",
+                    "The server cannot open this file. Save it as a new PDF or as an image, and try again.",
+                ) from None
             raise PipelineCrash(f"The pipeline process ended with the code {code}.") from None
         if reply.error:
             raise ExtractionError(*reply.error)
