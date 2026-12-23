@@ -6,7 +6,7 @@ import subprocess
 import sys
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from uuid import UUID
 
@@ -22,9 +22,14 @@ FIELDS = [FieldSpec(name="total")]
 PRIVATE_TEXT = "private-document-text"
 
 
-def fake_run(data: bytes, fields: list[FieldSpec], settings: Settings) -> ExtractionResult:
+def fake_run(
+    data: bytes, fields: list[FieldSpec], settings: Settings, before_paid: Callable[[], None]
+) -> ExtractionResult:
     """Run in the child process. The document is an order: "<command> <argument>"."""
     command, _, argument = data.decode().partition(" ")
+    if command == "paid":
+        before_paid()
+        command = argument
     if command == "hang":
         time.sleep(60)
     if command == "sleep":
@@ -292,3 +297,24 @@ def test_a_short_database_stop_does_not_lose_a_result(
     monkeypatch.setattr(store, "finish", finish)
     worker.run_once()
     assert (view(store, job_id).state, len(calls)) == ("done", 3)
+
+
+@pytest.mark.parametrize("ending", ["die", "hang", "bug"])
+@pytest.mark.parametrize("paid", [True, False])
+def test_only_a_job_with_a_paid_request_counts(
+    worker: Worker, store: Store, db: psycopg.Connection, ending: str, paid: bool
+) -> None:
+    job_id = submit(store, f"paid {ending}" if paid else ending)
+    worker.run_once()
+    assert view(store, job_id).state == "failed"
+    assert db.execute("SELECT paid FROM runs WHERE job_id = %s", (job_id,)).fetchone() == (paid,)
+
+
+def test_an_earlier_attempt_can_have_a_paid_request(
+    worker: Worker, store: Store, db: psycopg.Connection
+) -> None:
+    job_id = submit(store, "die")
+    db.execute("UPDATE jobs SET attempts = 1 WHERE id = %s", (job_id,))
+    db.commit()
+    worker.run_once()
+    assert db.execute("SELECT paid FROM runs WHERE job_id = %s", (job_id,)).fetchone() == (True,)

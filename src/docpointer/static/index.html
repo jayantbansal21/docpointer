@@ -9,7 +9,10 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#fdfdfb">
 <meta name="description" content="A document extraction demo. The AI points to words on the page, and a second read checks each value.">
-<title>Docpointer</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Docpointer: each value shows where it comes from">
+<meta property="og:description" content="A document extraction demo. The AI points to words on the page, and a second read checks each value.">
+<title>Docpointer: each value shows where it comes from</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23cbd5fb'/%3E%3Cpath d='M3 5h10M3 11h5' stroke='%234a5aa8' stroke-width='2'/%3E%3C/svg%3E">
 <style>
 :root {
@@ -48,15 +51,16 @@ a { color: var(--link); text-underline-offset: .2em; }
 .brand svg { width: 1.75rem; height: 1.75rem; display: block; }
 .top nav { display: flex; gap: 1.5rem; }
 .top nav a { color: var(--ink); text-decoration: none; font-weight: 500; padding: .6rem 0; }
-.top nav a:hover { text-decoration: underline; }
+@media (hover: hover) { .top nav a:hover { text-decoration: underline; } }
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem 3rem; align-items: end; padding: 1.75rem 0 2rem; }
 .hero p { max-width: 40rem; margin-top: .9rem; font-size: 1.125rem; color: var(--soft); text-wrap: pretty; }
 
 .btn { min-height: 2.75rem; padding: .55rem 1.1rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font-weight: 600; }
-.btn:hover:not(:disabled) { border-color: var(--edge); }
+@media (hover: hover) { .btn:hover:not(:disabled) { border-color: var(--edge); } }
 .btn:active:not(:disabled) { background: var(--zone); }
 .btn.main { background: var(--blue); border-color: var(--blue); color: var(--blue-ink); }
-.btn.main:hover:not(:disabled), .btn.main:active:not(:disabled) { background: var(--blue-on); border-color: var(--blue-on); }
+.btn.main:active:not(:disabled) { background: var(--blue-on); border-color: var(--blue-on); }
+@media (hover: hover) { .btn.main:hover:not(:disabled) { background: var(--blue-on); border-color: var(--blue-on); } }
 .btn.big { min-height: 3.25rem; padding: .7rem 1.6rem; font-size: 1.0625rem; }
 .link { border: 0; background: none; padding: .35rem 0; color: var(--link); font-weight: 500; text-decoration: underline; text-underline-offset: .2em; }
 
@@ -65,12 +69,12 @@ a { color: var(--link); text-underline-offset: .2em; }
 .choose { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; padding: .75rem .75rem .75rem 1rem; }
 .samples { display: flex; flex-wrap: wrap; gap: .25rem; }
 .samples button { min-height: 2.75rem; padding: .4rem .95rem; border: 0; border-radius: 999px; background: none; font-weight: 600; color: var(--soft); }
-.samples button:hover { color: var(--ink); background: var(--zone); }
+@media (hover: hover) { .samples button:hover { color: var(--ink); background: var(--zone); } }
 .samples button[aria-pressed=true] { background: var(--blue); color: var(--blue-ink); }
 .steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-block: 1px solid var(--line); background: var(--zone); }
 .steps li + li { border-left: 1px solid var(--line); }
 .steps button { display: flex; gap: .6rem; align-items: center; width: 100%; height: 100%; min-height: 3.25rem; padding: .5rem 1rem; text-align: left; background: none; border: 0; color: var(--soft); }
-.steps button:hover { color: var(--ink); }
+@media (hover: hover) { .steps button:hover { color: var(--ink); } }
 .steps i { flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 1.5px solid currentColor; font: 600 .8125rem/1.45rem var(--sans); text-align: center; }
 .steps b { display: block; font-weight: 600; line-height: 1.2; }
 .steps span { display: block; font-size: .8125rem; line-height: 1.3; }
@@ -94,7 +98,8 @@ a { color: var(--link); text-underline-offset: .2em; }
 .veil path { fill: #fff; fill-opacity: .78; }
 [data-step=words] .words { clip-path: inset(0); transition: clip-path .9s linear; }
 [data-step=words] .words rect { pointer-events: all; }
-[data-step=words] .words rect:hover, .words rect.on { fill: rgba(104,122,206,.34); }
+.words rect.on { fill: rgba(104,122,206,.34); }
+@media (hover: hover) { [data-step=words] .words rect:hover { fill: rgba(104,122,206,.34); } }
 [data-step=choice] .words { clip-path: inset(0); }
 [data-step=choice] .words rect { display: none; }
 [data-step=choice] .words rect.sel { display: inline; stroke-width: 2; }
@@ -191,7 +196,8 @@ legend .soft { font-weight: 400; font-size: 1rem; }
 .pick .seg label:has(input:focus-visible) { outline: 3px solid var(--link); outline-offset: 2px; }
 .pick .seg label:has(input:disabled) { opacity: .5; cursor: not-allowed; }
 .drop { position: relative; display: grid; place-items: center; align-content: center; gap: .15rem; min-height: 11rem; margin-top: .75rem; padding: 1.25rem; border: 2px dashed var(--edge); border-radius: var(--r); background: var(--zone); text-align: center; }
-.drop.over, .drop:hover { border-color: var(--link); background: var(--wash); }
+.drop.over { border-color: var(--link); background: var(--wash); }
+@media (hover: hover) { .drop:hover { border-color: var(--link); background: var(--wash); } }
 .drop:has(input:focus-visible) { outline: 3px solid var(--link); outline-offset: 2px; }
 .drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .drop svg { width: 2.25rem; height: 2.25rem; margin-bottom: .4rem; color: var(--link); }
@@ -206,15 +212,15 @@ legend .soft { font-weight: 400; font-size: 1rem; }
 .edit input, .edit select { width: 100%; min-height: 2.75rem; padding: .35rem .6rem; background: transparent; border: 1px solid transparent; border-radius: 8px; }
 .edit select { appearance: none; -webkit-appearance: none; padding-right: 1.75rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23626580' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") right .5rem center / 1rem no-repeat; color: var(--soft); cursor: pointer; }
 .edit option { color: var(--ink); background: var(--card); }
-.edit input:hover, .edit select:hover { background-color: var(--zone); }
+@media (hover: hover) { .edit input:hover, .edit select:hover { background-color: var(--zone); } }
 .edit input:focus, .edit select:focus { outline: 2px solid var(--link); outline-offset: -1px; background-color: var(--card); }
 .edit .desc { grid-column: 1 / -1; padding-right: .4rem; }
 .edit .fdesc { min-height: 2.25rem; padding-block: .1rem; font-size: .9375rem; color: var(--soft); }
 .edit .desc .link { margin: 0 calc(.6rem + 1px); padding: .1rem 0 .45rem; font-weight: 400; color: var(--soft); }
 .edit .rm { width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: none; font-size: 1.375rem; line-height: 1; color: var(--soft); }
-.edit .rm:hover { background: var(--bad-wash); color: var(--bad); }
+@media (hover: hover) { .edit .rm:hover { background: var(--bad-wash); color: var(--bad); } }
 .edit [aria-invalid=true] { border-color: var(--bad); background-color: var(--bad-wash); }
-.fielderr { grid-column: 1 / -1; padding: .1rem .6rem .5rem; font-size: .875rem; font-weight: 600; color: var(--bad); }
+.fielderr { grid-column: 1 / -1; padding: .1rem calc(.6rem + 1px) .5rem; font-size: .875rem; font-weight: 600; color: var(--bad); }
 ::placeholder { color: var(--soft); opacity: 1; }
 .edit input { text-overflow: ellipsis; }
 .bar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: 1rem; }
@@ -238,7 +244,7 @@ summary { display: flex; justify-content: space-between; align-items: center; ga
 summary::-webkit-details-marker { display: none; }
 summary::after { content: ""; flex: none; width: 1.25rem; height: 1.25rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23626580' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") center / contain no-repeat; transition: transform .2s; }
 details[open] summary::after { transform: rotate(180deg); }
-summary:hover { background: var(--zone); }
+@media (hover: hover) { summary:hover { background: var(--zone); } }
 details > :not(summary) { margin-inline: 1.5rem; }
 details > table { width: calc(100% - 3rem); }
 details > p { margin-bottom: 1rem; }
@@ -268,7 +274,7 @@ footer { display: flex; flex-wrap: wrap; gap: .5rem 2rem; justify-content: space
   .samples { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
   .samples button { padding-inline: .5rem; }
   #play { width: 100%; }
-  .steps button { flex-direction: column; gap: .2rem; justify-content: center; padding: .5rem .15rem; text-align: center; }
+  .steps button { flex-direction: column; gap: .2rem; justify-content: flex-start; padding: .5rem .15rem; text-align: center; }
   .steps b { font-size: .8125rem; font-weight: 600; }
   .bench, .form { grid-template-columns: minmax(0, 1fr); }
   .form { gap: 2rem; }
@@ -277,7 +283,8 @@ footer { display: flex; flex-wrap: wrap; gap: .5rem 2rem; justify-content: space
   .side { padding: 1.1rem 1rem; }
   .rows > li, .io.out li, .pairs li, .side button { scroll-margin-top: calc(44vh + 1rem); }
   .pairs li { grid-template-columns: minmax(0, 1fr) 5.2rem minmax(0, 1fr); gap: .1rem .5rem; }
-  .box { margin: -1px; padding: 1px; }
+  /* An OCR box is higher than its text. On a small page, the frame must not cross the next line. */
+  .box { margin: 0; padding: 0; transform: scaleY(.84); }
   .marks .box.on, .marks .box.check.on { outline-width: 2px; }
   [data-step=choice] .words rect.sel { stroke-width: 1; }
   .chip { font-size: .625rem; }
@@ -290,7 +297,7 @@ footer { display: flex; flex-wrap: wrap; gap: .5rem 2rem; justify-content: space
   td[data-label]::before { content: attr(data-label); display: block; font-size: .8125rem; font-weight: 400; color: var(--soft); }
 }
 @media (max-width: 52rem) and (max-height: 32rem) { .desk { position: static; } .viewer { max-height: 85vh; } .rows > li, .io.out li, .pairs li, .side button { scroll-margin-top: 1rem; } }
-@media (max-width: 18rem) { .nums { grid-template-columns: 1fr; } .steps b { overflow-wrap: anywhere; } }
+@media (max-width: 18rem) { .edit li { grid-template-columns: minmax(0, 1fr) 2.75rem; } .edit li > :first-child { grid-column: 1 / -1; } .nums { grid-template-columns: 1fr; } .steps b { overflow-wrap: anywhere; } }
 @media (max-width: 23rem) { .steps b { font-size: .6875rem; } .steps i { width: 1.4rem; height: 1.4rem; line-height: 1.2rem; } .top nav a:first-child { display: none; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
 </style>
@@ -367,8 +374,8 @@ footer { display: flex; flex-wrap: wrap; gap: .5rem 2rem; justify-content: space
     <p>We tested the complete system on 30 synthetic documents with 301 fields. 20 of the documents had blur and noise.</p>
     <dl class="nums">
       <div class="key"><dt>wrong values marked “Check”. The other one had only wrong spaces</dt><dd>17 of 18</dd></div>
-      <div><dt>correct values marked “Check” without need</dt><dd>6</dd></div>
-      <div><dt>median time for one document, on a laptop</dt><dd>2.6 s</dd></div>
+      <div><dt>correct values marked “Check” without need</dt><dd>7</dd></div>
+      <div><dt>median time for one document, on a laptop. This small server is slower</dt><dd>2.8 s</dd></div>
       <div><dt>OpenAI cost for one document</dt><dd>$0.0006</dd></div>
     </dl>
     <p class="small">Synthetic documents are easier to control than real scans. Real documents can give a different result.</p>
@@ -391,6 +398,7 @@ footer { display: flex; flex-wrap: wrap; gap: .5rem 2rem; justify-content: space
 (() => {
 const $ = id => document.getElementById(id);
 const SVG = "http://www.w3.org/2000/svg";
+const CHOOSE = matchMedia("(hover: hover)").matches ? "Drop a file here, or choose one" : "Choose a file or take a photo";
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
 /* All data goes into the page as text nodes or as checked numbers. */
@@ -556,7 +564,9 @@ function drawPages() {
       for (const r of runs(f.word_ids)) {
         const w = mine.find(x => x.id === r[0]);
         if (!w) continue;
-        const up = w.box.x0 < .08, top = w.box.y0 < .025;
+        const up = w.box.x0 < .08, top = w.box.y0 < .025, high = w.box.y1 - w.box.y0;
+        /* Near the left edge, the number is above the word. It must not cover a line of the same value. */
+        if (up && mine.some(x => f.word_ids.includes(x.id) && x.box.x0 < w.box.x0 + .15 && w.box.y0 - x.box.y1 < high && x.box.y1 < w.box.y0 + high / 2)) continue;
         const c = el("span", { class: !up ? "chip" : top ? "chip down" : "chip up", "aria-hidden": "true" }, runText(r));
         c.style.left = pct(w.box.x0); c.style.top = pct(!up ? (w.box.y0 + w.box.y1) / 2 : top ? w.box.y1 : w.box.y0);
         page.append(c);
@@ -746,7 +756,7 @@ function readText(text, other, differ, tag, cls) {
 function resultRow(f, i) {
   const li = el("li", { ...rowEvents(i), class: f.status }, rowButton(i, f.name, "name"), el("span", { class: "pill " + f.status }, STATUS[f.status]));
   const wide = f.box && f.differ && (f.value || f.second || "").length > 22;
-  const pic = cutout(f, 1.4, wide ? Math.min(480, Math.max(240, $("panel").clientWidth)) : 150);
+  const pic = cutout(f, 1.4, wide ? Math.min(480, Math.max(240, $("panel").clientWidth)) : 150, wide ? 130 : undefined);
   if (f.differ) {
     const mine = readText(f.value, f.second, true, "dd", "");
     if (pic && !wide) mine.append(pic);
@@ -760,14 +770,14 @@ function resultRow(f, i) {
   if (f.word_ids.length) li.append(el("div", { class: "more" }, !f.differ && pic, el("span", {}, (f.word_ids.length === 1 ? "Word " : "Words ") + idText(f.word_ids) + (score(f.score) ? ", OCR score " + score(f.score) : ""))));
   return li;
 }
-function cutout(f, zoom, room = 190) {
+function cutout(f, zoom, room = 190, tall = 44 * zoom) {
   const p = f.box && S.view.result.pages.find(x => x.number === f.page);
   if (!p || !p.preview) return null;
   const pad = p.width * .008;
   const x = Math.max(0, f.box.x0 * p.width - pad), y = Math.max(0, f.box.y0 * p.height - pad);
   const w = Math.min(p.width, f.box.x1 * p.width + pad) - x, h = Math.min(p.height, f.box.y1 * p.height + pad) - y;
   /* Small print gets a higher zoom, so that a person can read it. */
-  const k = Math.min(zoom > 1 ? Math.max(zoom, Math.min(3, 28 / h)) : zoom, room / w, 44 * zoom / h);
+  const k = Math.min(zoom > 1 ? Math.max(zoom, Math.min(3, 28 / h)) : zoom, room / w, tall / h);
   const img = el("img", { alt: "" }); img.src = p.preview;
   Object.assign(img.style, { width: p.width * k + "px", height: p.height * k + "px", left: -x * k + "px", top: -y * k + "px" });
   const box = el("span", { class: "cut", "aria-hidden": "true" }, img);
@@ -945,7 +955,7 @@ function readFields() {
 class FormError extends Error {}
 const megabytes = b => (b / (b % 1048576 === 0 ? 1048576 : 1e6)).toFixed(1).replace(/\.0$/, "") + " MB";
 
-const size = b => !b ? "This file is empty" : b < 1e5 ? Math.max(1, Math.round(b / 1e3)) + " KB" : megabytes(b);
+const size = b => !b ? "This file is empty" : b < 999500 ? Math.max(1, Math.round(b / 1e3)) + " KB" : megabytes(b);
 
 /* ---------- Error messages ---------- */
 function explain(e) {
@@ -1186,12 +1196,13 @@ function sourceChanged() {
 function fileChanged() {
   clearStatus();
   const f = $("file").files[0];
-  $("fileName").textContent = f ? f.name : "Drop a file here, or choose one";
+  $("fileName").textContent = f ? f.name : CHOOSE;
   $("fileInfo").textContent = f ? size(f.size) + ". Select this area to change it." : "PDF, PNG or JPEG";
 }
 function useOwnFile() { $("useFile").checked = true; sourceChanged(); }
 
 /* ---------- Start ---------- */
+$("fileName").textContent = CHOOSE;
 function drawLimits() {
   const L = S.limits;
   $("privacy").textContent = "The server deletes the file after the job. The result, with its page preview, expires after " + (L ? duration(L.result_ttl_s) : "a limited time") + ". The words, the page images and your field list go to OpenAI.";
@@ -1226,7 +1237,7 @@ $("viewer").addEventListener("pointerover", probe);
 $("viewer").addEventListener("click", probe);
 $("add").addEventListener("click", () => { addField().focus(); changed(); });
 $("edit").addEventListener("input", changed);
-$("reset").addEventListener("click", () => { S.dirty = false; sampleFields(); $("edit").querySelector(".fname").focus(); });
+$("reset").addEventListener("click", () => { S.dirty = false; clearStatus(); sampleFields(); $("edit").querySelector(".fname").focus(); });
 $("tryOwn").addEventListener("click", () => {
   if (S.busy) { $("live").scrollIntoView(); return; }
   useOwnFile(); clearStatus(); $("live").scrollIntoView(); $("file").focus({ preventScroll: true });

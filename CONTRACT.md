@@ -20,7 +20,7 @@ Other job codes: `timeout`, `internal_error`.
 
 `POST /v1/extractions`, multipart: `file` OR `sample_id`, and `fields` (JSON list of FieldSpec). Optional header `Idempotency-Key`.
 -> `202 {"id": "<uuid>", "state": "queued"}`. The same key returns the first job. If that job failed, the key starts a new one. Error body everywhere: `{"error": {"code": "...", "message": "..."}}`.
-Status: 400 `bad_request` or `bad_fields`, `broken_file` for a damaged image, 404 `unknown_sample` or `not_found`, 405 `method_not_allowed`, 409 `idempotency_conflict` for the same key with a different request, 408 `upload_timeout`, 413 too large, 415 wrong type, 429 with `Retry-After` for a limit (`ip_limit`, `daily_limit`, `queue_full`), `queue_full` also means too many uploads at the same time, 503 `unavailable` when the database does not answer.
+Status: 400 `bad_request` or `bad_fields`, `broken_file` for a damaged image, 404 `unknown_sample` or `not_found`, 405 `method_not_allowed`, 409 `idempotency_conflict` for the same key with a different request, 408 `upload_timeout`, 413 too large, 415 wrong type, 429 with `Retry-After` for a limit (`ip_limit`, `daily_limit`, `queue_full`), `queue_full` also means too many uploads at the same time, 500 `internal_error` for an unexpected error, 503 `unavailable` when the database does not answer.
 `GET /v1/extractions/{id}` -> `{"id", "state": "queued|running|done|failed", "attempts", "result": ExtractionResult|null, "error": {"code","message"}|null}`. 404 after the result expires.
 `GET /v1/samples` -> `[{"id","title","note","fields":[FieldSpec]}]`
 `GET /v1/samples/{id}` -> the content of `saved.json` below.

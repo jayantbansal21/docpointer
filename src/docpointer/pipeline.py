@@ -2,6 +2,7 @@
 
 import signal
 import time
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 
 from .build import build_fields
@@ -13,7 +14,10 @@ from .select import select_words
 from .types import ExtractionError, ExtractionResult, FieldSpec, Usage
 
 
-def run(data: bytes, fields: list[FieldSpec], settings: Settings) -> ExtractionResult:
+def run(
+    data: bytes, fields: list[FieldSpec], settings: Settings, before_paid: Callable[[], None] = lambda: None
+) -> ExtractionResult:
+    """Extract the fields. `before_paid` runs one time, directly before the first paid request."""
     timings: dict[str, int] = {}
     start = time.perf_counter()
 
@@ -37,6 +41,7 @@ def run(data: bytes, fields: list[FieldSpec], settings: Settings) -> ExtractionR
         raise ExtractionError("no_text", "The OCR found no text in this file.")
     if len(words) > settings.max_words:
         raise ExtractionError("too_much_text", f"The file has more than {settings.max_words} words.")
+    before_paid()
     with ThreadPoolExecutor(max_workers=1) as pool:
         second_read = pool.submit(read_values, images, fields, settings)
         selected, usage = select_words(words, fields, settings)

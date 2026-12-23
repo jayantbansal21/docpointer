@@ -24,7 +24,7 @@ from docpointer.types import ExtractionError, ExtractionResult, FieldSpec
 
 log = logging.getLogger("docpointer.worker")  # with "python -m", __name__ is "__main__"
 
-Pipeline = Callable[[bytes, list[FieldSpec], Settings], ExtractionResult]
+Pipeline = Callable[[bytes, list[FieldSpec], Settings, Callable[[], None]], ExtractionResult]
 
 PIPELINE = "docpointer.pipeline:run"
 POLL_S = 0.5
@@ -34,6 +34,7 @@ CRASH_WAIT_S = 5
 MAX_START_FAILURES = 5
 # Docker sends SIGKILL 10 seconds after SIGTERM. The release of the job must fit before that.
 STOP_GRACE_S = 7
+PAID = b"paid"  # the child sends it before the first paid request
 SAVE_RETRY_S = 10  # less than the margin of the lease
 
 
@@ -69,6 +70,7 @@ class PipelineProcess:
         self._pipeline = pipeline
         self._process: BaseProcess | None = None
         self._connection: Connection | None = None
+        self.paid = False  # the present job sent a paid request, or can send one
 
     def start(self) -> None:
         """Start the child if there is none. The start time does not count as job time."""
@@ -94,29 +96,39 @@ class PipelineProcess:
     def run(
         self, document: bytes, fields: list[FieldSpec], should_stop: Callable[[], bool] = lambda: False
     ) -> ExtractionResult:
+        self.paid = False
         self.start()
         if self._connection is None:
             raise PipelineCrash("There is no pipeline process.")
         try:
             self._connection.send((document, fields))
-            self._wait(self._connection, should_stop)
-            reply = Reply.model_validate_json(self._connection.recv_bytes())
+            deadline = time.monotonic() + self._settings.job_timeout_s
+            self._wait(self._connection, deadline, should_stop)
+            message = self._connection.recv_bytes()
+            if message == PAID:
+                self.paid = True
+                self._wait(self._connection, deadline, should_stop)
+                message = self._connection.recv_bytes()
+            reply = Reply.model_validate_json(message)
         except (EOFError, OSError, ValueError):  # ValueError: the reply is not valid
-            if self._process:
-                self._process.join(1)
-                if self._process.exitcode == -signal.SIGALRM:  # the time limit for the file in the pipeline
-                    self.kill()
-                    raise ExtractionError("broken_file", "The file takes too long to open.") from None
+            code = self._exit_code()
             self.kill()
-            raise PipelineCrash("The pipeline process ended.") from None
+            if code == -signal.SIGALRM:  # the time limit for the file in the pipeline
+                raise ExtractionError("broken_file", "The file takes too long to open.") from None
+            raise PipelineCrash(f"The pipeline process ended with the code {code}.") from None
         if reply.error:
             raise ExtractionError(*reply.error)
         if reply.result is None:
             raise PipelineCrash(reply.crash)
         return reply.result
 
-    def _wait(self, connection: Connection, should_stop: Callable[[], bool]) -> None:
-        deadline = time.monotonic() + self._settings.job_timeout_s
+    def _exit_code(self) -> int | None:
+        if self._process is None:
+            return None
+        self._process.join(1)
+        return self._process.exitcode
+
+    def _wait(self, connection: Connection, deadline: float, should_stop: Callable[[], bool]) -> None:
         stop_at: float | None = None
         while not connection.poll(0.1):
             now = time.monotonic()
@@ -153,7 +165,8 @@ def _child(connection: Connection, pipeline: str, settings: Settings) -> None:
     with contextlib.suppress(EOFError, OSError):
         while True:
             document, fields = connection.recv()
-            connection.send_bytes(_reply(run, document, fields, settings))
+            reply = _reply(run, document, fields, settings, lambda: connection.send_bytes(PAID))
+            connection.send_bytes(reply)
 
 
 def limit_memory(megabytes: int) -> None:
@@ -168,10 +181,16 @@ def limit_memory(megabytes: int) -> None:
         resource.setrlimit(resource.RLIMIT_DATA, (present + megabytes * 1024 * 1024,) * 2)
 
 
-def _reply(run: Pipeline, document: bytes, fields: list[FieldSpec], settings: Settings) -> bytes:
+def _reply(
+    run: Pipeline,
+    document: bytes,
+    fields: list[FieldSpec],
+    settings: Settings,
+    before_paid: Callable[[], None],
+) -> bytes:
     try:
         # The JSON step is in the "try", because a value from the model can contain invalid Unicode.
-        return Reply(result=run(document, fields, settings)).model_dump_json().encode()
+        return Reply(result=run(document, fields, settings, before_paid)).model_dump_json().encode()
     except ExtractionError as error:
         reply = Reply(error=(error.code, error.message, error.retryable))
     except Exception as error:
@@ -250,7 +269,7 @@ class Worker:
         except Stopped:
             outcome, held = "job_released", self._store.release(job)
         except JobTimeout:
-            outcome, held = "job_failed", self._store.fail(job, "timeout", "The job took too long.")
+            outcome, held = "job_failed", self._fail(job, "timeout", "The job took too long.")
             data["code"] = "timeout"
         except ExtractionError as error:
             data["code"] = error.code
@@ -260,18 +279,22 @@ class Worker:
                 data["retry_in_ms"] = round(delay_s * 1000)
                 outcome, held = "job_retry", self._store.retry(job, delay_s)
             else:
-                outcome, held = "job_failed", self._store.fail(job, error.code, error.message)
+                outcome, held = "job_failed", self._fail(job, error.code, error.message)
         except PipelineCrash as error:
             data |= {"code": "internal_error", "crash": str(error)}
             outcome, held = (
                 "job_failed",
-                self._store.fail(job, "internal_error", "An internal error occurred."),
+                self._fail(job, "internal_error", "An internal error occurred."),
             )
         else:
             outcome, held = "job_done", self._finish(job, result)
             data |= {"timings_ms": result.timings_ms, **result.usage.model_dump()}
         data["run_ms"] = round((time.monotonic() - started) * 1000)
         log.info(outcome if held else "job_lease_lost", extra={"data": data})
+
+    def _fail(self, job: Job, code: str, message: str) -> bool:
+        # An earlier attempt of this job can have a paid request.
+        return self._store.fail(job, code, message, paid=self._pipeline.paid or job.attempt > 1)
 
     def _finish(self, job: Job, result: ExtractionResult) -> bool:
         """Save the result. A short stop of the database must not lose a result that cost money."""

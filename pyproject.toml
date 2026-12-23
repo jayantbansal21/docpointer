@@ -38,5 +38,5 @@ mypy_path = "src"
 files = ["src"]
 
 [[tool.mypy.overrides]]
-module = ["rapidocr.*", "pypdfium2.*", "cv2.*"]
+module = ["rapidocr.*", "pypdfium2.*"]
 ignore_missing_imports = true

@@ -24,6 +24,7 @@ _engine_lock = threading.Lock()
 
 # Measured on 45 pages: a page with the correct side up had a mean score of 0.91 or more.
 # The same page upside down had 0.66. A tilt of 4 degrees mixed the rows of a table.
+_MAX_SHAPE = 200  # long side to short side. From about 330, the OCR library raises an error
 _UPRIGHT_SCORE = 0.8
 _MAX_TILT = 1.5
 
@@ -72,6 +73,8 @@ def read_words(images: list[Image.Image], threads: int = -1) -> list[Word]:
     """Read the words of each page. A turned or tilted page in `images` is replaced by a straight page."""
     words: list[Word] = []
     for number, image in enumerate(images, start=1):
+        if max(image.size) > _MAX_SHAPE * min(image.size):
+            raise ExtractionError("broken_file", "The OCR cannot read a page of this shape.")
         image, pieces = _read_page(image, threads)
         images[number - 1] = image
         for piece in _in_reading_order(pieces):
@@ -118,11 +121,7 @@ def _ocr(image: Image.Image, threads: int) -> Any:
     bgr = np.asarray(image)[:, :, ::-1]
     with _engine_lock:
         # use_cls=False: the rotation step turned short numbers upside down in the OCR trial.
-        engine = _engine(threads)
-        try:
-            return engine(bgr, return_word_box=True, use_cls=False)
-        except Exception as error:  # for example, a page that is 10000 pixels wide and 10 pixels high
-            raise ExtractionError("broken_file", "The OCR cannot read a page of this shape.") from error
+        return _engine(threads)(bgr, return_word_box=True, use_cls=False)
 
 
 def _mean_score(output: Any) -> float:

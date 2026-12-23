@@ -35,7 +35,7 @@ _NUMBER = re.compile(
     r"|\d+(?:[.,]\d{1,4})?"  # 1234.56
     r"|\.\d{1,2}"  # .50
 )
-_PART_OF_NUMBER = re.compile(r"^[-−–+(]?[$€£¥₹]?[\d.,]*[)]?-?$|^(?:CR|DR)$")
+_PART_OF_NUMBER = re.compile(r"^[-−–+(]?[$€£¥₹]?[\d.,]*[)]?-?$|^(?:CR|DR|OD)$")
 _MONTHS = [
     names.split()
     for names in (
@@ -72,9 +72,9 @@ def build_fields(
     # "Due date: n/a" is a field without a value.
     selected = [[] if _is_empty(ids, by_id) else ids for ids in selected]
     second = [
-        None if not value or _EMPTY.fullmatch(value) else _trim(value, field.kind)
-        for field, value in zip(fields, second, strict=True)
+        _trim(value, field.kind) if value else None for field, value in zip(fields, second, strict=True)
     ]
+    second = [None if not value or _EMPTY.fullmatch(value) else value for value in second]
     results = [_build(f, ids, by_id, check_below) for f, ids in zip(fields, selected, strict=True)]
     for result, value in zip(results, second, strict=True):
         _compare(result, value, by_id)
@@ -83,7 +83,9 @@ def build_fields(
 
 
 def _is_empty(ids: list[int], by_id: dict[int, Word]) -> bool:
-    return bool(_EMPTY.fullmatch(" ".join(by_id[i].text for i in sorted(set(ids)) if i in by_id)))
+    return bool(
+        _EMPTY.fullmatch(" ".join(by_id[i].text for i in sorted(set(ids)) if i in by_id).rstrip(" ,;"))
+    )
 
 
 def _build(field: FieldSpec, ids: list[int], by_id: dict[int, Word], check_below: float) -> FieldResult:
@@ -106,14 +108,14 @@ def _build(field: FieldSpec, ids: list[int], by_id: dict[int, Word], check_below
     ]
     if len({word.page for word in chosen}) > 1:
         reasons.append("The words are on different pages.")
-    elif _has_gap(chosen, by_id):
+    elif _has_gap(chosen):
         reasons.append("The words are not next to each other.")
     if field.kind in ("money", "number"):
         if to_number(value) is None:
             reasons.append(
                 "This does not have the format of a number. For text or a unit, use the kind “text”."
             )
-        if _has_loose_part(chosen, by_id):
+        if _has_loose_part(chosen, by_id, field.kind):
             reasons.append("The word next to this value can be a part of it.")
     if field.kind == "date" and not is_date(value):
         reasons.append("This does not have the format of a date.")
@@ -152,16 +154,27 @@ def _join(chosen: list[Word]) -> str:
 def _trim(value: str, kind: str) -> str:
     """Remove the marks of the sentence around a value, for example the comma in "order PX-7719, of 4 May"."""
     text = value.strip(" ,;·") or value
-    if kind != "text":  # a text such as "Ltd." keeps its point
-        text = re.sub(r"(?<=\d)\.$", "", text)
-    if kind == "date" and text.startswith("(") and text.endswith(")"):
-        text = text[1:-1].strip()
+    if kind != "text":  # a text can end with a point, for example "Ltd." or "No. 5."
+        text = _trim_end(text)
+    if kind == "date" and (inside := re.fullmatch(r"\(\s*([^()]*[^()\s])\s*\)", text)):
+        text = inside[1]
+    return text
+
+
+def _trim_end(text: str) -> str:
+    """Remove the point of the sentence, and a bracket that has no first part."""
+    text = re.sub(r"([\d%)]|\b[A-Z]{3})\.$", r"\1", text)
+    if text.endswith(")") and "(" not in text:
+        text = text[:-1].rstrip() or text
     return text
 
 
 def _compare(result: FieldResult, second: str | None, by_id: dict[int, Word]) -> None:
     result.second_value = second
-    if same_value(result.value, second, result.kind):
+    if same_value(result.value, second, result.kind) and not _lost_currency(result, second):
+        return
+    if result.kind == "text" and result.value and second and _trim_end(result.value) == _trim_end(second):
+        result.value = _trim_end(second)  # one read has the point of the sentence, and the other has not
         return
     chosen = [by_id[i] for i in result.word_ids]
     if result.kind == "text" and second and chosen and _same_lines(chosen, second):
@@ -237,9 +250,16 @@ def _different_currency(a: str, b: str) -> bool:
     return not any(both <= group and both & {"$", "¥", "kr"} for group in _SHARED)
 
 
+def _lost_currency(result: FieldResult, second: str | None) -> bool:
+    """True when only the second read shows a currency. The OCR or the selection can lose a "€"."""
+    if result.kind != "money" or not result.value or not second:
+        return False
+    return bool(_MARKS.search(second)) and not _MARKS.search(result.value)
+
+
 def _different_mark(a: str, b: str) -> bool:
     """True for "1.234" and "1,234" or "1234". The point can be a decimal mark that one read lost."""
-    found = [_ONE_GROUP.fullmatch(_MARKS.sub("", t).strip(" -−–+()%CDR")) for t in (a, b)]
+    found = [_ONE_GROUP.fullmatch(_MARKS.sub("", t).strip(" -−–+()%CDRO")) for t in (a, b)]
     marks = [m[1] if m else None for m in found]
     return "." in marks and marks[0] != marks[1]
 
@@ -249,14 +269,14 @@ def _same_line(a: Word, b: Word) -> bool:
     return a.page == b.page and overlap > 0.5 * min(a.box.y1 - a.box.y0, b.box.y1 - b.box.y0)
 
 
-def _has_gap(chosen: list[Word], by_id: dict[int, Word]) -> bool:
+def _has_gap(chosen: list[Word]) -> bool:
     """True when a word that the model did not select is between two selected words of one line."""
     pairs = zip(chosen, chosen[1:], strict=False)
     return any(b.id - a.id > 1 and _same_line(a, b) for a, b in pairs)
 
 
-def _has_loose_part(chosen: list[Word], by_id: dict[int, Word]) -> bool:
-    """True when a digit group, a sign or a credit mark touches the value but is not selected."""
+def _has_loose_part(chosen: list[Word], by_id: dict[int, Word], kind: str) -> bool:
+    """True when a digit group, a sign, a currency or a credit mark touches the value but is not selected."""
     first, last = chosen[0], chosen[-1]
     before, after = by_id.get(first.id - 1), by_id.get(last.id + 1)
     # A space in a number is narrow. Half of the line height separates it from a column gap.
@@ -264,10 +284,13 @@ def _has_loose_part(chosen: list[Word], by_id: dict[int, Word]) -> bool:
     if before and _same_line(before, first) and first.box.x0 - before.box.x1 < near:
         # In "May 6, 2027", the comma does not join the day and the year.
         apart = before.text.endswith(",") and not re.match(r"\d{3}(?!\d)", first.text)
-        if _PART_OF_NUMBER.match(before.text) and not apart:
+        if (_PART_OF_NUMBER.match(before.text) and not apart) or (
+            kind == "money" and _MARKS.fullmatch(before.text)
+        ):
             return True
     if after and _same_line(last, after) and after.box.x0 - last.box.x1 < near:
-        return bool(_PART_OF_NUMBER.match(after.text))
+        currency = kind == "money" and _MARKS.fullmatch(after.text)
+        return bool(_PART_OF_NUMBER.match(after.text) or currency)
     return False
 
 
@@ -276,8 +299,8 @@ def to_number(text: str) -> Decimal | None:
     # "5,900/-" is an Indian price. A star after a price is a note.
     body = re.sub(r"(?<=\d)\s*(?:/-|\*+)$", "", _MARKS.sub(" ", text).strip())
     negative = False
-    if body.endswith(("CR", "DR")):
-        negative, body = body.endswith("CR"), body[:-2].strip()
+    if body.endswith(("CR", "DR", "OD")):  # OD: an overdraft, a balance below zero
+        negative, body = not body.endswith("DR"), body[:-2].strip()
     if body.startswith("(") and body.endswith(")"):
         # Brackets around a percent, for example "Tax (8%)", are not a minus sign.
         negative, body = not body.endswith("%)"), body[1:-1].strip()

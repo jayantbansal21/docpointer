@@ -277,8 +277,60 @@ def test_japanese_characters_have_no_space():
         ("18 Jan 2027.", "date", "18 Jan 2027"),
         ("(20-Aug-2026)", "date", "20-Aug-2026"),
         ("(45.00)", "money", "(45.00)"),
+        ("Oak (North)", "text", "Oak (North)"),
+        ("Thornquist Ltd.", "text", "Thornquist Ltd."),
+        ("5.", "text", "5."),
+        ("b)", "text", "b)"),
+        ("500.", "money", "500"),
+        ("(4-May-2027).", "date", "4-May-2027"),
     ],
 )
 def test_marks_of_the_sentence_are_not_a_part_of_the_value(printed: str, kind: Kind, value: str):
     result = one(line((printed, 0.1)), [1], kind)
     assert (result.value, result.status) == (value, "ok")
+
+
+@pytest.mark.parametrize(
+    ("text", "second", "status"),
+    [("460,35", "460,35 €", "check"), ("460,35 €", "460,35", "ok"), ("460,35", "460,35", "ok")],
+)
+def test_a_currency_that_only_the_second_read_finds(text: str, second: str, status: str) -> None:
+    words = [Word(id=1, text=text, page=1, box=Box(x0=0.1, y0=0.1, x1=0.3, y1=0.12), score=0.99)]
+    result = build_fields(words, [FieldSpec(name="Total", kind="money")], [[1]], [second], 0.8)[0]
+    assert (result.value, result.status) == (text, status)
+
+
+def test_an_overdraft_mark_that_is_not_selected_gives_a_check() -> None:
+    assert one(line(("111.45", 0.1), ("OD", 0.165)), [1], "money").status == "check"
+    assert one(line(("111.45", 0.1), ("OD", 0.165)), [1, 2], "money").status == "ok"
+    assert to_number("111.45 OD") == Decimal("-111.45")
+    assert not same_value("111.45", "111.45 OD", "money")
+
+
+def test_a_currency_word_that_is_not_selected_gives_a_check() -> None:
+    words = line(("GBP", 0.1), ("4,442.49", 0.135))
+    assert one(words, [2], "money").status == "check"
+    assert one(words, [1, 2], "money").status == "ok"
+    assert one(words, [2], "number").status == "ok"
+
+
+@pytest.mark.parametrize(
+    ("printed", "second", "value", "status"),
+    [
+        ("WX/G/118.", "WX/G/118", "WX/G/118", "ok"),
+        ("2207)", "2207", "2207", "ok"),
+        ("2207", "2207.", "2207", "ok"),
+        ("Ltd.", "Ltd", "Ltd.", "check"),
+        ("n/a,", None, None, "not_found"),
+    ],
+)
+def test_one_read_has_the_mark_of_a_sentence(
+    printed: str, second: str | None, value: str | None, status: str
+) -> None:
+    result = build_fields(line((printed, 0.1)), [FieldSpec(name="x")], [[1]], [second], 0.8)[0]
+    assert (result.value, result.status) == (value, status)
+
+
+def test_a_period_in_brackets_keeps_its_brackets() -> None:
+    words = line(("(1 May 2026) - (3 May 2026)", 0.1))
+    assert one(words, [1], "date").value == "(1 May 2026) - (3 May 2026)"

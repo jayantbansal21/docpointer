@@ -13,6 +13,7 @@ import sys
 import threading
 import time
 from collections import Counter
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -56,7 +57,9 @@ def fake_check_file(data: bytes, settings: Settings) -> str:
     return "image/png"
 
 
-def fake_run(data: bytes, fields: list[FieldSpec], settings: Settings) -> ExtractionResult:
+def fake_run(
+    data: bytes, fields: list[FieldSpec], settings: Settings, before_paid: Callable[[], None]
+) -> ExtractionResult:
     time.sleep(WORK_S)
     with open(os.environ[RUN_FILE], "ab", buffering=0) as file:
         file.write(data[:36] + b"\n")

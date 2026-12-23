@@ -57,6 +57,10 @@ def amount(text: str) -> tuple[Amount, str]:
     return Amount(digits, len(end.group(1)) if end else 0, negative, rest), s
 
 
+def currencies(text: str) -> list[str]:
+    return sorted(m.casefold().rstrip(".") for m in _CURRENCY.findall(unicodedata.normalize("NFKC", text)))
+
+
 def plain(text: str) -> str:
     return " ".join(unicodedata.normalize("NFKC", text).translate(_MINUS).split()).casefold()
 
@@ -73,7 +77,7 @@ def compare(kind: str, truth: str | None, value: str | None) -> str:
         return "invented"
     if kind in ("money", "number"):
         (a, text_a), (b, text_b) = amount(truth), amount(value)
-        if a != b:
+        if a != b or currencies(truth) != currencies(value):
             return "wrong"
         return "correct" if text_a == text_b else "separator"
     return "correct" if plain(truth) == plain(value) else "wrong"

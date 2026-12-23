@@ -4,7 +4,7 @@
 
 Docpointer finds fields in an invoice or a receipt, and shows where each value is on the page.
 
-The AI model does not write the value. It returns the numbers of the words that answer a field, and our code copies the text of those words. A second AI read of the page image checks the copy. If the two reads differ, the field gets the status `check`.
+The AI model does not write the value. It returns the numbers of the words that answer a field, and our code copies the text of those words. A second AI read of the page image checks the copy. If the two reads differ in more than the format, the field gets the status `check`. Letter case, most spaces, and the separators of the same number are format.
 
 This is a demo of one idea. All documents in this repository are synthetic.
 
@@ -26,9 +26,9 @@ Each field has a value, a box, a score, a status (`ok`, `check` or `not_found`) 
 
 ## Results
 
-The `final` set has 30 documents with 301 fields. 10 documents are clean, 10 have light blur and noise, and 10 have strong blur and noise. We made the set after the second read was in the design. The table shows the third run, with `gpt-6-luna`. The status `check` marked 18 of 20 wrong values in the first run, and 17 of 18 in the second and the third run. Between the runs, we changed the comparison rules, the prompts and the word layout, because other test documents showed errors.
+The `final` set has 30 documents with 301 fields. 10 documents are clean, 10 have light blur and noise, and 10 have strong blur and noise. We made the set after the second read was in the design. The table shows the fourth run, with `gpt-6-luna` (`eval/runs/20261223T152230-final-gpt-6-luna.json`). The status `check` marked 18 of 21 wrong values in the first run, 17 of 19 in the second and the third run, and 17 of 18 in the fourth run. Between the runs, we changed the comparison rules, the prompts and the word layout, because other test documents showed errors.
 
-A value is correct when it is the same as the printed text. Letter case does not count. A wrong separator is an error.
+A value is correct when it is the same as the printed text. Letter case and the type of a dash do not count. The spaces in an amount do not count. A wrong separator and a wrong or lost currency mark are errors.
 
 | Each read alone | Correct |
 | --- | --- |
@@ -37,20 +37,21 @@ A value is correct when it is the same as the printed text. Letter case does not
 
 | Complete pipeline | Fields |
 | --- | --- |
-| Correct, status `ok` or `not_found` | 277 |
-| Correct, but status `check` (false alarm) | 6 |
+| Correct, status `ok` or `not_found` | 276 |
+| Correct, but status `check` (false alarm) | 7 |
 | Wrong, and status `check` | 17 |
 | Wrong, and status `ok` | 1 |
 
-The wrong value with the status `ok` differs from the page only in spaces: `04/01/2028-03/31/2029` for `04/01/2028 - 03/31/2029`. One document costs about $0.0006, calculated from the token count and the OpenAI prices of December 2026. It has a median time of 2.6 s on a laptop.
+The wrong value with the status `ok` is `04/01/2028-03/31/2029` for `04/01/2028 - 03/31/2029`: only two spaces are different. In the first three runs, `460,35` for `460,35 €` also had the status `ok`. We then added a rule: a currency mark that only the second read finds gives the status `check`. The run files before the fourth run do not count a lost currency mark as an error, but the numbers above do. One document costs about $0.0006, calculated from the token count and the OpenAI prices of December 2026. It has a median time of 2.8 s on a laptop. The small demo server is slower: 5 to 14 s in three runs.
 
 **Limits of this result**
 
 - The documents are synthetic, and one author made all of them. Real scans can give a different result.
-- Apart from the error in spaces, no wrong value had the status `ok`. This does not mean that such an error cannot occur. Both reads can make the same error.
+- No wrong digit or letter had the status `ok` in this set. This does not mean that such an error cannot occur. Both reads can make the same error.
+- In the development set, one amount has a wrong decimal separator and the status `ok`: `579.77 EUR` for `579,77 EUR`. The number is the same, so our rule accepts it.
 - An earlier test set of 24 documents showed five wrong values with the status `ok`. That result was the reason for the second read, so we do not count that set as a test of the complete pipeline.
 - The check of subtotal, tax and total accepts a difference if a printed amount explains it. It can miss a wrong total.
-- We also tried 31 more difficult documents with 280 fields: letters, tables, receipts and forms. With the version before the third run, six wrong values in one document had the status `ok`. Each had a comma or a semicolon of the sentence after the value. We corrected this error, and that document is now correct in two of two runs. We did not run the other documents again as a full set.
+- We also tried 31 more difficult documents with 280 fields: letters, tables, receipts and forms. In the first try, six wrong values in one document had the status `ok`, because a comma or a semicolon of the sentence was in the value. We corrected this error. In the next try, 8 values were wrong and 3 were missed, and all had the status `check`. We used these documents to improve the code, so this is not an independent test. They are not in the repository.
 - Both OpenAI requests use a strict JSON schema with one key for each field, so the shape of the answer is always the same. Two runs on the 12 development documents gave the same value, second value and status for all 84 fields. With a lower reasoning effort, 81 of 84 statuses were the same, and the cost was about 9% lower. We keep `medium`.
 - The set is not new to us after the first run, so the later runs are a weaker proof than the first.
 - Most errors come from OCR: a wrong separator, a lost minus sign, a joined word.
@@ -66,7 +67,7 @@ Run it again with `.venv/bin/python eval/run_eval.py --set final --max-usd 0.07`
 - An `Idempotency-Key` header prevents a second job for the same request.
 - The logs are JSON and contain times, tokens and cost. They contain no document text.
 
-`eval/load_test.py --kill-worker` tests the queue with a fake pipeline and no cost. It sends 300 jobs from 40 clients and stops one worker. All jobs finished in our run.
+`eval/load_test.py --kill-worker` tests the queue with a fake pipeline and no cost. It sends 300 jobs from 40 clients and stops one worker. All jobs finished in our run. The repository does not contain the output.
 
 ## Limits
 
@@ -74,12 +75,12 @@ Run it again with `.venv/bin/python eval/run_eval.py --set final --max-usd 0.07`
 | --- | --- |
 | File | PDF, PNG or JPEG, 5 MB, 3 pages, 20 million pixels, 3000 words |
 | Fields | 20 for each request |
-| Live runs | 10 each hour for one IP address, 100 in 24 hours for all users. A run that fails before the OpenAI requests does not count |
+| Live runs | 10 each hour for one IP address, 100 in 24 hours for all users. A run that ends with an error before the OpenAI requests has a separate limit of 30 each hour |
 | At the same time | 5 uploads and 5 jobs for one IP address. 8 uploads and 20 jobs for all users. The API answers more requests with `429` and `Retry-After` |
 | Upload time | 30 seconds |
 | Storage | The file is deleted after the job. The result expires after 1 hour, and the running worker deletes it. If the server is off, it deletes the result at the next start |
 
-All limits are settings in `src/docpointer/config.py`. Set a hard spend limit on the OpenAI project too.
+The limits in this table are settings in `src/docpointer/config.py`. Set a hard spend limit on the OpenAI project too.
 
 ## Privacy
 

@@ -201,14 +201,15 @@ class Store:
             (result.model_dump_json(), self._settings.result_ttl_s),
         )
 
-    def fail(self, job: Job, code: str, message: str) -> bool:
+    def fail(self, job: Job, code: str, message: str, paid: bool = True) -> bool:
+        """Save the error. A job that sent no paid request does not count as a live run."""
         failed = self._update_held(
             job,
             "state = 'failed', error_code = %s, error_message = %s, document = NULL, "
             "expires_at = now() + make_interval(secs => %s)",
             (code, message, self._settings.result_ttl_s),
         )
-        if failed and code in UNPAID_ERRORS:
+        if failed and (not paid or code in UNPAID_ERRORS):
             with self._pool.connection() as conn:
                 conn.execute("UPDATE runs SET paid = false WHERE job_id = %s", (job.id,))
         return failed

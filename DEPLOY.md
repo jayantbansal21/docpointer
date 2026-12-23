@@ -1,6 +1,6 @@
 # Deployment
 
-The live part and its Postgres run on Railway. The static page runs on GitHub Pages.
+The live part and its Postgres run on Railway. A static page with the saved samples can run on GitHub Pages, but we do not publish it now.
 
 The image runs the migration, the API and the worker in one container. It needs 1 GB of memory. In a test with large photos, a PDF of 3 pages and hostile files, the peak was 854 MB.
 
@@ -72,7 +72,7 @@ PYTHONPATH=src .venv/bin/python scripts/build_pages.py https://SERVICE_ADDRESS
 
 ## Cost
 
-Railway charges $10 for 1 GB of memory each month and $20 for one vCPU each month (December 2026). The trial has a credit of $5 for 30 days. When the credit ends, the services stop. The static page and the saved samples still work.
+Railway charges $10 for 1 GB of memory each month and $20 for one vCPU each month (December 2026). The trial has a credit of $5 for 30 days. When the credit ends, the services stop. A static page on GitHub Pages does not need them.
 
 ## Turn it off
 
