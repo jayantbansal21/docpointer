@@ -11,14 +11,14 @@ from .types import FieldSpec, Usage, Word
 INSTRUCTIONS = """\
 You find field values in a document. OCR read the document and gave each word a number.
 
-The input has a list of fields and the words. Each line of words shows:
-y = the position from the top of the page in percent, x = the position from the left edge in percent,
-then each word as number"text".
+The input has a list of fields and the words. Each line of words starts with y, its position from the top
+of the page in percent. A line has one or more parts. Each part starts with | and x, its position from the
+left edge in percent, then : and each word as number"text".
 
 For each field, return the numbers of the words that are the value.
 - Select the value only, not its label. For example, select 42"$10.00" and not 41"Total:".
 - Select all words of the value: the currency mark, the sign, brackets, and each part of a number,
-  a date, a name or an address.
+  a date, a name or an address. A name does not include the address below it.
 - A document can use different words for a field. For example, "Amount payable" can be the total due.
 - Use the label, the position and the description of the field to choose between similar values.
 - If the OCR text of the value has an error, select the word anyway. Another step looks at errors.
@@ -55,9 +55,9 @@ def _layout(words: list[Word]) -> str:
         item = f"{word.id}{json.dumps(word.text, ensure_ascii=False)}"
         height = word.box.y1 - word.box.y0
         if previous is None or word.box.x0 < previous.box.x0 or word.box.y0 > previous.box.y1:
-            lines.append(f"y={word.box.y0 * 100:.0f} x={word.box.x0 * 100:.0f} {item}")
+            lines.append(f"y={word.box.y0 * 100:.0f} | x={word.box.x0 * 100:.0f}: {item}")
         elif word.box.x0 - previous.box.x1 > height:
-            lines[-1] += f" x={word.box.x0 * 100:.0f} {item}"
+            lines[-1] += f" | x={word.box.x0 * 100:.0f}: {item}"
         else:
             lines[-1] += f" {item}"
         previous = word

@@ -16,6 +16,7 @@ from .types import ExtractionError, Page
 PDF_LONG_SIDE = 2000  # pixels, near 170 dpi for A4
 IMAGE_LONG_SIDE = 2500  # a larger photo costs memory and money, and does not help the OCR
 PREVIEW_LONG_SIDE = 1400
+PREVIEW_SHORT_SIDE = 600
 
 _IMAGE_TYPES = {
     "PNG": "image/png",
@@ -66,7 +67,9 @@ def load_pages(data: bytes, settings: Settings) -> list[Image.Image]:
 
 def preview(image: Image.Image, number: int) -> Page:
     small = image.copy()
-    small.thumbnail((PREVIEW_LONG_SIDE, PREVIEW_LONG_SIDE))
+    # A till receipt is tall and narrow. With a limit for the long side only, nobody can read its text.
+    scale = max(PREVIEW_LONG_SIDE / max(small.size), PREVIEW_SHORT_SIDE / min(small.size))
+    small.thumbnail((round(small.width * scale), round(small.height * scale)))
     buffer = io.BytesIO()
     small.save(buffer, "JPEG", quality=80)
     encoded = base64.b64encode(buffer.getvalue()).decode()

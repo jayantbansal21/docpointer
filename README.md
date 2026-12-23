@@ -26,23 +26,23 @@ Each field has a value, a box, a score, a status (`ok`, `check` or `not_found`) 
 
 ## Results
 
-The `final` set has 30 documents with 301 fields. 10 documents are clean, 10 have light blur and noise, and 10 have strong blur and noise. We made the set after the second read was in the design. The table shows the second run, with `gpt-6-luna`. In the first run, 18 of 20 wrong values had the status `check`. After it, we changed the comparison rules and the two prompts, because other test documents showed false alarms.
+The `final` set has 30 documents with 301 fields. 10 documents are clean, 10 have light blur and noise, and 10 have strong blur and noise. We made the set after the second read was in the design. The table shows the third run, with `gpt-6-luna`. The status `check` marked 18 of 20 wrong values in the first run, and 17 of 18 in the second and the third run. Between the runs, we changed the comparison rules, the prompts and the word layout, because other test documents showed errors.
 
 A value is correct when it is the same as the printed text. Letter case does not count. A wrong separator is an error.
 
 | Each read alone | Correct |
 | --- | --- |
 | OCR and word selection | 283 of 301 (94%) |
-| Second read of the image | 294 of 301 (98%) |
+| Second read of the image | 295 of 301 (98%) |
 
 | Complete pipeline | Fields |
 | --- | --- |
-| Correct, status `ok` or `not_found` | 276 |
-| Correct, but status `check` (false alarm) | 7 |
+| Correct, status `ok` or `not_found` | 277 |
+| Correct, but status `check` (false alarm) | 6 |
 | Wrong, and status `check` | 17 |
 | Wrong, and status `ok` | 1 |
 
-The wrong value with the status `ok` differs from the page only in spaces: `04/01/2028-03/31/2029` for `04/01/2028 - 03/31/2029`. One document costs about $0.0006, calculated from the token count and the OpenAI prices of December 2026. It has a median time of 2.8 s on a laptop.
+The wrong value with the status `ok` differs from the page only in spaces: `04/01/2028-03/31/2029` for `04/01/2028 - 03/31/2029`. One document costs about $0.0006, calculated from the token count and the OpenAI prices of December 2026. It has a median time of 2.6 s on a laptop.
 
 **Limits of this result**
 
@@ -50,9 +50,9 @@ The wrong value with the status `ok` differs from the page only in spaces: `04/0
 - Apart from the error in spaces, no wrong value had the status `ok`. This does not mean that such an error cannot occur. Both reads can make the same error.
 - An earlier test set of 24 documents showed five wrong values with the status `ok`. That result was the reason for the second read, so we do not count that set as a test of the complete pipeline.
 - The check of subtotal, tax and total accepts a difference if a printed amount explains it. It can miss a wrong total.
-- After the second run, we made the date check accept a period such as `1 Mar 2028 - 31 Mar 2028`. The table does not include this change.
+- We also tried 31 more difficult documents with 280 fields: letters, tables, receipts and forms. With the version before the third run, six wrong values in one document had the status `ok`. Each had a comma or a semicolon of the sentence after the value. We corrected this error, and that document is now correct in two of two runs. We did not run the other documents again as a full set.
 - Both OpenAI requests use a strict JSON schema with one key for each field, so the shape of the answer is always the same. Two runs on the 12 development documents gave the same value, second value and status for all 84 fields. With a lower reasoning effort, 81 of 84 statuses were the same, and the cost was about 9% lower. We keep `medium`.
-- The set is not new to us after the first run, so the second run is a weaker proof than the first.
+- The set is not new to us after the first run, so the later runs are a weaker proof than the first.
 - Most errors come from OCR: a wrong separator, a lost minus sign, a joined word.
 
 Run it again with `.venv/bin/python eval/run_eval.py --set final --max-usd 0.07`. It uses your OpenAI key.
@@ -75,7 +75,7 @@ Run it again with `.venv/bin/python eval/run_eval.py --set final --max-usd 0.07`
 | File | PDF, PNG or JPEG, 5 MB, 3 pages, 20 million pixels, 3000 words |
 | Fields | 20 for each request |
 | Live runs | 10 each hour for one IP address, 100 in 24 hours for all users. A run that fails before the OpenAI requests does not count |
-| At the same time | 2 uploads and 2 jobs for one IP address. 8 uploads and 20 jobs for all users. The API answers more requests with `429` and `Retry-After` |
+| At the same time | 5 uploads and 5 jobs for one IP address. 8 uploads and 20 jobs for all users. The API answers more requests with `429` and `Retry-After` |
 | Upload time | 30 seconds |
 | Storage | The file is deleted after the job. The result expires after 1 hour, and the running worker deletes it. If the server is off, it deletes the result at the next start |
 

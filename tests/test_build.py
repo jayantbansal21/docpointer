@@ -265,3 +265,20 @@ def test_japanese_characters_have_no_space():
     items = [("2026", 0.1), ("年", 0.14), ("3", 0.15), ("月", 0.16), ("31", 0.17), ("日", 0.19)]
     assert one(line(*items), [1, 2, 3, 4, 5, 6], "date").value == "2026年3月31日"
     assert one(line(*items), [1, 2, 3, 4, 5, 6], "date").status == "ok"
+
+
+@pytest.mark.parametrize(
+    ("printed", "kind", "value"),
+    [
+        ("PX-7719,", "text", "PX-7719"),
+        ("HF/2027/88;", "text", "HF/2027/88"),
+        ("Oak Ltd.", "text", "Oak Ltd."),
+        ("$2,838.00,", "money", "$2,838.00"),
+        ("18 Jan 2027.", "date", "18 Jan 2027"),
+        ("(20-Aug-2026)", "date", "20-Aug-2026"),
+        ("(45.00)", "money", "(45.00)"),
+    ],
+)
+def test_marks_of_the_sentence_are_not_a_part_of_the_value(printed: str, kind: Kind, value: str):
+    result = one(line((printed, 0.1)), [1], kind)
+    assert (result.value, result.status) == (value, "ok")

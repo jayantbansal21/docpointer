@@ -71,7 +71,10 @@ def build_fields(
     by_id = {word.id: word for word in words}
     # "Due date: n/a" is a field without a value.
     selected = [[] if _is_empty(ids, by_id) else ids for ids in selected]
-    second = [None if value and _EMPTY.fullmatch(value) else value for value in second]
+    second = [
+        None if not value or _EMPTY.fullmatch(value) else _trim(value, field.kind)
+        for field, value in zip(fields, second, strict=True)
+    ]
     results = [_build(f, ids, by_id, check_below) for f, ids in zip(fields, selected, strict=True)]
     for result, value in zip(results, second, strict=True):
         _compare(result, value, by_id)
@@ -95,7 +98,7 @@ def _build(field: FieldSpec, ids: list[int], by_id: dict[int, Word], check_below
         return empty.model_copy(update={"status": "check", "reasons": [reason]})
 
     chosen = [by_id[i] for i in sorted(set(ids))]
-    value = _join(chosen)
+    value = _trim(_join(chosen), field.kind)
     reasons = [
         f"The OCR is not sure about “{word.text}” (score {word.score:.2f})."
         for word in chosen
@@ -146,11 +149,22 @@ def _join(chosen: list[Word]) -> str:
     return text
 
 
+def _trim(value: str, kind: str) -> str:
+    """Remove the marks of the sentence around a value, for example the comma in "order PX-7719, of 4 May"."""
+    text = value.strip(" ,;·") or value
+    if kind != "text":  # a text such as "Ltd." keeps its point
+        text = re.sub(r"(?<=\d)\.$", "", text)
+    if kind == "date" and text.startswith("(") and text.endswith(")"):
+        text = text[1:-1].strip()
+    return text
+
+
 def _compare(result: FieldResult, second: str | None, by_id: dict[int, Word]) -> None:
     result.second_value = second
     if same_value(result.value, second, result.kind):
         return
-    if result.kind == "text" and second and _same_lines([by_id[i] for i in result.word_ids], second):
+    chosen = [by_id[i] for i in result.word_ids]
+    if result.kind == "text" and second and chosen and _same_lines(chosen, second):
         return
     result.reads_agree = False
     result.status = "check"

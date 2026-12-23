@@ -14,7 +14,7 @@ import psycopg
 import pytest
 
 from docpointer.config import Settings
-from docpointer.store import JobView, JsonFormatter, Store
+from docpointer.store import Job, JobView, JsonFormatter, Store
 from docpointer.types import ExtractionError, ExtractionResult, FieldSpec, Usage
 from docpointer.worker import PipelineCrash, Worker
 
@@ -31,6 +31,9 @@ def fake_run(data: bytes, fields: list[FieldSpec], settings: Settings) -> Extrac
         time.sleep(float(argument))
     if command == "die":
         os._exit(1)
+    if command == "slow_file":
+        signal.setitimer(signal.ITIMER_REAL, 0.1)
+        time.sleep(60)
     if command == "bug":
         raise ValueError(PRIVATE_TEXT)
     if command == "permanent":
@@ -146,7 +149,9 @@ def test_log_line_of_a_job(worker: Worker, store: Store, caplog: pytest.LogCaptu
     assert entry["timings_ms"] == {"ocr": 3}
 
 
-@pytest.mark.parametrize(("order", "code"), [("hang", "timeout"), ("die", "internal_error")])
+@pytest.mark.parametrize(
+    ("order", "code"), [("hang", "timeout"), ("die", "internal_error"), ("slow_file", "broken_file")]
+)
 def test_worker_survives_a_bad_pipeline(worker: Worker, store: Store, order: str, code: str) -> None:
     bad = submit(store, order)
     good = submit(store, "ok")
@@ -270,3 +275,20 @@ def test_no_new_job_after_a_stop(worker: Worker, store: Store) -> None:
     worker.stop()
     worker.run_once()
     assert view(store, job_id).attempts == 0
+
+
+def test_a_short_database_stop_does_not_lose_a_result(
+    worker: Worker, store: Store, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    job_id = submit(store, "ok")
+    real, calls = store.finish, []
+
+    def finish(job: Job, result: ExtractionResult) -> bool:
+        calls.append(job.id)
+        if len(calls) < 3:
+            raise psycopg.OperationalError("The connection is closed.")
+        return real(job, result)
+
+    monkeypatch.setattr(store, "finish", finish)
+    worker.run_once()
+    assert (view(store, job_id).state, len(calls)) == ("done", 3)

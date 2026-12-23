@@ -2,6 +2,7 @@ import pytest
 from PIL import Image, ImageDraw, ImageFont
 
 from docpointer.ocr import _in_reading_order, _join_characters, _Piece, _split_label, read_words
+from docpointer.types import ExtractionError
 
 
 def piece(text: str, x: float, y: float) -> _Piece:
@@ -77,3 +78,9 @@ def test_digits_of_a_japanese_line_are_joined():
     assert texts(_join_characters(pieces)) == ["2026年3月"]
     colon = [_Piece(c, 20 * i, 0, 20 * i + 18, 20, 0.9) for i, c in enumerate("番号:SK-7")]
     assert texts(_join_characters(colon)) == ["番", "号", ":", "SK-7"]
+
+
+def test_a_page_of_an_extreme_shape_gives_a_clear_error():
+    with pytest.raises(ExtractionError) as error:
+        read_words([Image.new("RGB", (10000, 10), "white")])
+    assert error.value.code == "broken_file"

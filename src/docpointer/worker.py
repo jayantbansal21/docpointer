@@ -34,6 +34,7 @@ CRASH_WAIT_S = 5
 MAX_START_FAILURES = 5
 # Docker sends SIGKILL 10 seconds after SIGTERM. The release of the job must fit before that.
 STOP_GRACE_S = 7
+SAVE_RETRY_S = 10  # less than the margin of the lease
 
 
 class PipelineCrash(Exception):
@@ -100,8 +101,13 @@ class PipelineProcess:
             self._connection.send((document, fields))
             self._wait(self._connection, should_stop)
             reply = Reply.model_validate_json(self._connection.recv_bytes())
-        except (EOFError, OSError, ValueError):
-            self.kill()  # ValueError: the reply is not valid
+        except (EOFError, OSError, ValueError):  # ValueError: the reply is not valid
+            if self._process:
+                self._process.join(1)
+                if self._process.exitcode == -signal.SIGALRM:  # the time limit for the file in the pipeline
+                    self.kill()
+                    raise ExtractionError("broken_file", "The file takes too long to open.") from None
+            self.kill()
             raise PipelineCrash("The pipeline process ended.") from None
         if reply.error:
             raise ExtractionError(*reply.error)
@@ -262,10 +268,21 @@ class Worker:
                 self._store.fail(job, "internal_error", "An internal error occurred."),
             )
         else:
-            outcome, held = "job_done", self._store.finish(job, result)
+            outcome, held = "job_done", self._finish(job, result)
             data |= {"timings_ms": result.timings_ms, **result.usage.model_dump()}
         data["run_ms"] = round((time.monotonic() - started) * 1000)
         log.info(outcome if held else "job_lease_lost", extra={"data": data})
+
+    def _finish(self, job: Job, result: ExtractionResult) -> bool:
+        """Save the result. A short stop of the database must not lose a result that cost money."""
+        deadline = time.monotonic() + SAVE_RETRY_S
+        while True:
+            try:
+                return self._store.finish(job, result)
+            except psycopg.OperationalError:
+                if time.monotonic() >= deadline:
+                    raise
+                time.sleep(0.5)
 
 
 def main() -> None:

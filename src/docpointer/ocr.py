@@ -13,7 +13,7 @@ from typing import Any
 import numpy as np
 from PIL import Image
 
-from .types import Box, Word
+from .types import Box, ExtractionError, Word
 
 # "Total:$45.10" is one word for the OCR, but a label and a value for a reader.
 _LABEL_AND_VALUE = re.compile(r"^(.*[^\W\d_].*?:)([^\s/\\].*)$")
@@ -118,7 +118,11 @@ def _ocr(image: Image.Image, threads: int) -> Any:
     bgr = np.asarray(image)[:, :, ::-1]
     with _engine_lock:
         # use_cls=False: the rotation step turned short numbers upside down in the OCR trial.
-        return _engine(threads)(bgr, return_word_box=True, use_cls=False)
+        engine = _engine(threads)
+        try:
+            return engine(bgr, return_word_box=True, use_cls=False)
+        except Exception as error:  # for example, a page that is 10000 pixels wide and 10 pixels high
+            raise ExtractionError("broken_file", "The OCR cannot read a page of this shape.") from error
 
 
 def _mean_score(output: Any) -> float:

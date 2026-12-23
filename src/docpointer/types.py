@@ -36,7 +36,7 @@ class FieldSpec(BaseModel):
 class FieldResult(BaseModel):
     name: str
     kind: Kind
-    value: str | None  # the OCR text of the selected words, joined with one space
+    value: str | None  # the OCR text of the selected words, without the marks of the sentence around it
     word_ids: list[int]
     page: int | None
     box: Box | None  # the smallest box around the selected words

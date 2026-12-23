@@ -43,7 +43,7 @@ a { color: var(--link); text-underline-offset: .2em; }
 .mono { font-family: var(--mono); }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.top { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; }
+.top { display: flex; flex-wrap: wrap; gap: 0 1.5rem; justify-content: space-between; align-items: center; padding: 1rem 0; }
 .brand { display: flex; align-items: center; gap: .6rem; font-weight: 700; font-size: 1.125rem; letter-spacing: -.01em; }
 .brand svg { width: 1.75rem; height: 1.75rem; display: block; }
 .top nav { display: flex; gap: 1.5rem; }
@@ -103,6 +103,7 @@ a { color: var(--link); text-underline-offset: .2em; }
 .chip { position: absolute; display: none; transform: translate(calc(-100% - 1px), -50%); padding: 0 .3em; border-radius: 3px; background: #5566b8; color: #fff; font: 600 .6875rem/1.4 var(--mono); white-space: nowrap; pointer-events: none; }
 [data-step=choice] .chip { display: block; }
 .chip.up { transform: translateY(-100%); }
+.chip.down { transform: none; }
 .box { position: absolute; display: none; margin: -3px; padding: 3px; background: none; border: 0; border-radius: 3px; box-sizing: content-box; }
 [data-step=choice] .box { display: block; }
 .marks .box { display: block; outline: 1.5px solid rgba(104,122,206,.75); background: rgba(104,122,206,.08); }
@@ -137,12 +138,15 @@ a { color: var(--link); text-underline-offset: .2em; }
 .rows > li.on { background: var(--wash); }
 .rows > li.check { border-radius: var(--r); margin-bottom: .75rem; background: var(--hi-wash); box-shadow: inset 0 0 0 1px var(--hi); }
 .rows > li.check.on { box-shadow: inset 0 0 0 3px var(--hi); }
+.rows > li:has(.name:focus-visible), .pairs li:has(button:focus-visible), .io li:has(button:focus-visible) { outline: 3px solid var(--link); outline-offset: -2px; }
+.rows .name:focus-visible, .pairs button:focus-visible, .io button:focus-visible { outline: none; }
 .rows .name { border: 0; background: none; padding: 0; text-align: left; color: var(--soft); font-size: .875rem; overflow-wrap: anywhere; }
 .rows .pill { grid-column: 2; grid-row: 1 / span 2; }
 .rows .check .pill { grid-row: 1; }
 .rows .value { grid-column: 1; font-size: 1.125rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
 .value.none, .v.none, .reads dd.none { font-weight: 400; color: var(--soft); }
 .cut { position: relative; display: block; overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 6px; max-width: 100%; }
+.cut.wide { grid-column: 1 / -1; margin: .3rem 0; }
 .cut img { position: absolute; max-width: none; display: block; }
 .why { grid-column: 1 / -1; font-size: .9375rem; padding-top: .35rem; }
 .more { grid-column: 1 / -1; display: none; gap: .4rem; padding-top: .5rem; font-size: .875rem; color: var(--soft); }
@@ -210,6 +214,9 @@ legend .soft { font-weight: 400; font-size: 1rem; }
 .edit .rm { width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: none; font-size: 1.375rem; line-height: 1; color: var(--soft); }
 .edit .rm:hover { background: var(--bad-wash); color: var(--bad); }
 .edit [aria-invalid=true] { border-color: var(--bad); background-color: var(--bad-wash); }
+.fielderr { grid-column: 1 / -1; padding: .1rem .6rem .5rem; font-size: .875rem; font-weight: 600; color: var(--bad); }
+::placeholder { color: var(--soft); opacity: 1; }
+.edit input { text-overflow: ellipsis; }
 .bar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: 1rem; }
 #run { width: 100%; }
 .status:not(:empty), #liveState { margin-top: 1rem; padding: 1rem 1.25rem; border-radius: var(--r); background: var(--zone); }
@@ -257,7 +264,7 @@ footer { display: flex; flex-wrap: wrap; gap: .5rem 2rem; justify-content: space
   .hero p { font-size: 1.0625rem; margin-top: .6rem; }
   #stage { margin: 0 -1rem; border-width: 1px 0; border-radius: 0; }
   .desk { border-radius: 0; border-right: 0; border-bottom: 1px solid var(--line); }
-  .choose { padding: .6rem .75rem; }
+  .choose { padding: .6rem 1rem; }
   .samples { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
   .samples button { padding-inline: .5rem; }
   #play { width: 100%; }
@@ -268,7 +275,7 @@ footer { display: flex; flex-wrap: wrap; gap: .5rem 2rem; justify-content: space
   .desk { position: sticky; top: 0; z-index: 2; }
   .viewer { position: relative; max-height: 44vh; padding: .75rem; }
   .side { padding: 1.1rem 1rem; }
-  .rows > li, .io.out li, .pairs li { scroll-margin-top: calc(44vh + 1rem); }
+  .rows > li, .io.out li, .pairs li, .side button { scroll-margin-top: calc(44vh + 1rem); }
   .pairs li { grid-template-columns: minmax(0, 1fr) 5.2rem minmax(0, 1fr); gap: .1rem .5rem; }
   .box { margin: -1px; padding: 1px; }
   .marks .box.on, .marks .box.check.on { outline-width: 2px; }
@@ -282,7 +289,8 @@ footer { display: flex; flex-wrap: wrap; gap: .5rem 2rem; justify-content: space
   tbody th, td { padding: 0; border: 0; }
   td[data-label]::before { content: attr(data-label); display: block; font-size: .8125rem; font-weight: 400; color: var(--soft); }
 }
-@media (max-width: 52rem) and (max-height: 32rem) { .desk { position: static; } .viewer { max-height: 85vh; } .rows > li, .io.out li, .pairs li { scroll-margin-top: 1rem; } }
+@media (max-width: 52rem) and (max-height: 32rem) { .desk { position: static; } .viewer { max-height: 85vh; } .rows > li, .io.out li, .pairs li, .side button { scroll-margin-top: 1rem; } }
+@media (max-width: 18rem) { .nums { grid-template-columns: 1fr; } .steps b { overflow-wrap: anywhere; } }
 @media (max-width: 23rem) { .steps b { font-size: .6875rem; } .steps i { width: 1.4rem; height: 1.4rem; line-height: 1.2rem; } .top nav a:first-child { display: none; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
 </style>
@@ -359,8 +367,8 @@ footer { display: flex; flex-wrap: wrap; gap: .5rem 2rem; justify-content: space
     <p>We tested the complete system on 30 synthetic documents with 301 fields. 20 of the documents had blur and noise.</p>
     <dl class="nums">
       <div class="key"><dt>wrong values marked “Check”. The other one had only wrong spaces</dt><dd>17 of 18</dd></div>
-      <div><dt>correct values marked “Check” without need</dt><dd>7</dd></div>
-      <div><dt>median time for one document, on a laptop</dt><dd>2.8 s</dd></div>
+      <div><dt>correct values marked “Check” without need</dt><dd>6</dd></div>
+      <div><dt>median time for one document, on a laptop</dt><dd>2.6 s</dd></div>
       <div><dt>OpenAI cost for one document</dt><dd>$0.0006</dd></div>
     </dl>
     <p class="small">Synthetic documents are easier to control than real scans. Real documents can give a different result.</p>
@@ -504,7 +512,8 @@ function readResult(r) {
 }
 
 /* ---------- Document view ---------- */
-function fade(node) { if (!calm.matches && node.animate) node.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "ease-out" }); }
+/* A browser stops animations in a hidden page, and the content would stay invisible. */
+function fade(node) { if (!calm.matches && !document.hidden && node.animate) node.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "ease-out" }); }
 function drawPages() {
   fade($("viewer"));
   const v = $("viewer");
@@ -547,9 +556,9 @@ function drawPages() {
       for (const r of runs(f.word_ids)) {
         const w = mine.find(x => x.id === r[0]);
         if (!w) continue;
-        const up = w.box.x0 < .08;
-        const c = el("span", { class: up ? "chip up" : "chip", "aria-hidden": "true" }, runText(r));
-        c.style.left = pct(w.box.x0); c.style.top = pct(up ? w.box.y0 : (w.box.y0 + w.box.y1) / 2);
+        const up = w.box.x0 < .08, top = w.box.y0 < .025;
+        const c = el("span", { class: !up ? "chip" : top ? "chip down" : "chip up", "aria-hidden": "true" }, runText(r));
+        c.style.left = pct(w.box.x0); c.style.top = pct(!up ? (w.box.y0 + w.box.y1) / 2 : top ? w.box.y1 : w.box.y0);
         page.append(c);
       }
     }
@@ -659,7 +668,7 @@ function origin() {
     el("b", {}, kind === "live" ? "Live result" : "Saved result"),
     el("span", {}, kind === "live" ? S.view.title + ", " + time : "from a real run, " + time),
     el("span", {}, bits.join(" · ")),
-    kind === "live" ? S.saved && el("button", { type: "button", class: "link", onclick: () => { openView("saved"); } }, "Show the saved result")
+    kind === "live" ? S.saved && el("button", { type: "button", class: "link", onclick: showSaved }, "Show the saved result")
       : S.lastLive && el("button", { type: "button", class: "link", onclick: () => { openView("live", S.lastLive); } }, "Show your live result"));
 }
 function drawPanel() {
@@ -736,11 +745,13 @@ function readText(text, other, differ, tag, cls) {
 }
 function resultRow(f, i) {
   const li = el("li", { ...rowEvents(i), class: f.status }, rowButton(i, f.name, "name"), el("span", { class: "pill " + f.status }, STATUS[f.status]));
-  const pic = cutout(f, 1.4);
+  const wide = f.box && f.differ && (f.value || f.second || "").length > 22;
+  const pic = cutout(f, 1.4, wide ? Math.min(480, Math.max(240, $("panel").clientWidth)) : 150);
   if (f.differ) {
     const mine = readText(f.value, f.second, true, "dd", "");
-    if (pic) mine.append(pic);
+    if (pic && !wide) mine.append(pic);
     li.append(el("dl", { class: "reads" }, el("div", {}, el("dt", {}, "Copied from the words"), mine), el("div", {}, el("dt", {}, "Second read"), readText(f.second, f.value, true, "dd", ""))));
+    if (pic && wide) { pic.classList.add("wide"); li.append(pic); }
   } else li.append(el("span", { class: f.value == null ? "value none" : "value" }, f.value ?? "No value"));
   const why = f.differ ? [f.value == null ? "OpenAI selected no words, but the second read found a value. Look at the page." : f.second == null ? "The second read did not find this value. Compare it with the picture." : "The two reads are different. Compare them with the picture.", ...f.reasons.filter(t => !isReadReason(t))]
     : f.status === "not_found" && !f.reasons.length ? ["Neither read found this field on the page."] : f.reasons;
@@ -749,13 +760,14 @@ function resultRow(f, i) {
   if (f.word_ids.length) li.append(el("div", { class: "more" }, !f.differ && pic, el("span", {}, (f.word_ids.length === 1 ? "Word " : "Words ") + idText(f.word_ids) + (score(f.score) ? ", OCR score " + score(f.score) : ""))));
   return li;
 }
-function cutout(f, zoom) {
+function cutout(f, zoom, room = 190) {
   const p = f.box && S.view.result.pages.find(x => x.number === f.page);
   if (!p || !p.preview) return null;
   const pad = p.width * .008;
   const x = Math.max(0, f.box.x0 * p.width - pad), y = Math.max(0, f.box.y0 * p.height - pad);
   const w = Math.min(p.width, f.box.x1 * p.width + pad) - x, h = Math.min(p.height, f.box.y1 * p.height + pad) - y;
-  const k = Math.min(zoom, (zoom > 1 ? 150 : 190) / w, 44 * zoom / h);
+  /* Small print gets a higher zoom, so that a person can read it. */
+  const k = Math.min(zoom > 1 ? Math.max(zoom, Math.min(3, 28 / h)) : zoom, room / w, 44 * zoom / h);
   const img = el("img", { alt: "" }); img.src = p.preview;
   Object.assign(img.style, { width: p.width * k + "px", height: p.height * k + "px", left: -x * k + "px", top: -y * k + "px" });
   const box = el("span", { class: "cut", "aria-hidden": "true" }, img);
@@ -772,11 +784,16 @@ function probe(e) {
 }
 
 /* ---------- Views ---------- */
+function showSaved() {
+  const other = S.view.sample && S.view.sample !== S.sample.id && S.samples.find(s => s.id === S.view.sample);
+  if (other) pickSample(other); else openView("saved");
+}
 function openView(kind, live) {
   stopPlay();
   S.sel = S.hover = S.unsaved = null;
   S.view = kind === "live" ? live : { kind: "saved", result: S.saved.result, at: S.saved.recorded_at, title: S.saved.title };
   $("play").hidden = false;
+  markSample(kind === "live" ? live.sample : S.sample.id);
   drawPages(); setStep(S.step);
 }
 function showEmpty(title, text, label, act) {
@@ -785,10 +802,12 @@ function showEmpty(title, text, label, act) {
   $("viewer").replaceChildren(el("div", { class: "empty" }, el("h3", {}, title), text && el("p", { class: "soft" }, text), label && el("button", { type: "button", class: "btn", onclick: act }, label)));
   $("panel").replaceChildren();
 }
+/* The marked sample is the document in the view. The visitor's own file marks none. */
+function markSample(id) { document.querySelectorAll("#samples button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === id))); }
 async function pickSample(s) {
   const mine = ++S.ticket;
   S.sample = s; S.saved = null; S.unsaved = null;
-  document.querySelectorAll("#samples button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === s.id)));
+  markSample(s.id);
   $("note").textContent = "";
   $("useSampleText").textContent = s.title;
   $("sampleArea").textContent = (s.note ? s.note + " " : "") + "The live run uses this sample with the fields that you choose.";
@@ -800,9 +819,11 @@ async function pickSample(s) {
   try {
     const id = encodeURIComponent(s.id), [d] = await saved("/v1/samples/" + id, id + "/saved.json");
     clearTimeout(slow);
-    if (mine !== S.ticket) return;
+    if (S.sample !== s) return;
     d.result = readResult(d.result);
     S.saved = d;
+    /* A live result opened first. It stays in the view, and the saved result is one click away. */
+    if (mine !== S.ticket) { drawCompare(); if (S.view) drawPanel(); return; }
     openView("saved"); drawCompare();
   } catch (e) {
     clearTimeout(slow);
@@ -868,11 +889,14 @@ function addField(f = {}) {
   const id = "f" + (++rowId);
   const kind = el("select", { id: id + "k", class: "kind" }, ...["text", "money", "date", "number"].map(k => el("option", { value: k }, k)));
   kind.value = ["text", "money", "date", "number"].includes(f.kind) ? f.kind : "text";
-  const name = el("input", { id: id + "n", class: "fname", maxlength: 60, placeholder: "Field name, for example due date", autocomplete: "off", oninput: e => e.target.removeAttribute("aria-invalid") });
+  const name = el("input", { id: id + "n", class: "fname", maxlength: 60, placeholder: "Field name, for example due date", autocomplete: "off", oninput: () => { nameRemove(); } });
   const desc = el("input", { id: id + "d", class: "fdesc", maxlength: 200, placeholder: "Description (optional)", autocomplete: "off" });
   name.value = f.name || ""; desc.value = f.description || "";
   const more = el("button", { type: "button", class: "link small", onclick: () => { more.hidden = true; desc.hidden = false; desc.focus(); } }, "Add a description");
   desc.hidden = !desc.value; more.hidden = !desc.hidden;
+  const removeText = el("span", { class: "vh" });
+  const nameRemove = () => { removeText.textContent = name.value.trim() ? "Remove the field " + name.value.trim() : "Remove this field"; };
+  nameRemove();
   const li = el("li", {},
     el("div", {}, el("label", { class: "vh", for: id + "n" }, "Field name"), name),
     el("div", {}, el("label", { class: "vh", for: id + "k" }, "Kind"), kind),
@@ -880,7 +904,7 @@ function addField(f = {}) {
       const near = li.nextElementSibling || li.previousElementSibling;
       li.remove(); countFields(); changed();
       (near ? near.querySelector(".fname") : $("add")).focus();
-    } }, el("span", { "aria-hidden": "true" }, "×"), el("span", { class: "vh" }, "Remove this field")),
+    } }, el("span", { "aria-hidden": "true" }, "×"), removeText),
     el("div", { class: "desc" }, el("label", { class: "vh", for: id + "d" }, "Description"), desc, more));
   $("edit").append(li); countFields();
   return name;
@@ -890,19 +914,28 @@ function sampleFields() {
   if (!S.busy && !S.dirty && S.sample) setFields(S.sample.fields || []);
   $("reset").hidden = !S.dirty || !S.sample;
 }
-function changed() { S.dirty = true; $("reset").hidden = !S.sample; clearStatus(); }
+function changed() { clearInvalid(); S.dirty = true; $("reset").hidden = !S.sample; clearStatus(); }
 function clearStatus() { if (!S.busy) { $("status").className = "status"; $("status").replaceChildren(); } }
 function countFields() {
   const n = $("edit").children.length;
   $("count").textContent = "(" + n + " of " + maxFields() + ")";
   $("add").disabled = n >= maxFields();
 }
+function clearInvalid() {
+  $("edit").querySelectorAll("[aria-invalid]").forEach(n => { n.removeAttribute("aria-invalid"); n.removeAttribute("aria-describedby"); });
+  const old = $("fieldError"); if (old) old.remove();
+}
 function readFields() {
+  clearInvalid();
   const out = [], seen = new Set();
   for (const li of $("edit").children) {
     const input = li.querySelector(".fname"), name = input.value.trim(), key = name.toLowerCase();
     const bad = !name ? "Each field needs a name." : seen.has(key) ? "Two fields have the same name. Change one of them." : null;
-    if (bad) { input.setAttribute("aria-invalid", "true"); input.focus(); throw new FormError(bad); }
+    if (bad) {
+      input.setAttribute("aria-invalid", "true"); input.setAttribute("aria-describedby", "fieldError");
+      li.append(el("p", { class: "fielderr", id: "fieldError" }, bad));
+      input.focus(); throw new FormError(bad);
+    }
     seen.add(key);
     out.push({ name, description: li.querySelector(".fdesc").value.trim(), kind: li.querySelector(".kind").value });
   }
@@ -911,6 +944,8 @@ function readFields() {
 }
 class FormError extends Error {}
 const megabytes = b => (b / (b % 1048576 === 0 ? 1048576 : 1e6)).toFixed(1).replace(/\.0$/, "") + " MB";
+
+const size = b => !b ? "This file is empty" : b < 1e5 ? Math.max(1, Math.round(b / 1e3)) + " KB" : megabytes(b);
 
 /* ---------- Error messages ---------- */
 function explain(e) {
@@ -926,7 +961,7 @@ function explain(e) {
     file_too_large: ["The file is too large", L.max_file_bytes ? "The limit is " + megabytes(L.max_file_bytes) + ". Use a smaller file." : "Use a smaller file."],
     too_many_pages: ["The document has too many pages", L.max_pages ? "The limit is " + plural(L.max_pages, "page") + ". Use a shorter document." : "Use a shorter document."],
     image_too_large: ["The image has too many pixels", "Make the image smaller and try again."],
-    broken_file: ["The server cannot open this file", "The file is damaged or has a password. Save it again and try the new file."],
+    broken_file: ["The server cannot open this file", "The file is damaged, has a password, or has a shape that the server cannot read. Save it again and try the new file."],
     too_much_text: ["The document has too much text", "Use a document with less text or fewer pages."],
     upload_timeout: ["The upload took too long", "Use a smaller file or a faster connection."],
     no_text: ["OCR found no words", "Use a sharper image, or a page with printed text."],
@@ -970,9 +1005,13 @@ function say(kind, title, text, detail, action) {
   s.className = "status" + (kind === "err" ? " err" : "");
   s.replaceChildren(el("p", { class: "title" }, title), text ? el("p", { id: "statusText" }, text) : "", detail ? el("p", { class: "small soft" }, detail) : "",
     kind === "busy" ? el("progress", { "aria-label": "The job runs" }) : "", action ? el("button", { type: "button", class: "btn", onclick: action[1] }, action[0]) : "");
-  if (kind === "err") s.scrollIntoView({ block: "nearest" });
+  if (kind === "err" && !$("fieldError")) s.scrollIntoView({ block: "nearest" });
 }
-function fail(e, action) { const m = explain(e); say("err", m.title, m.text, m.detail, action); }
+function fail(e, action) {
+  const m = explain(e); say("err", m.title, m.text, m.detail, action);
+  /* The page disabled the button during the run, and the browser then removes the focus. */
+  if (document.activeElement === document.body) $("run").focus({ preventScroll: true });
+}
 function lock(on) {
   S.busy = on;
   $("fieldsSet").disabled = $("sourceSet").disabled = on;
@@ -1044,7 +1083,7 @@ async function smaller(f) {
 }
 async function go() {
   if (S.busy) return;
-  let fields, title, body = new FormData(), mark;
+  let fields, title, body = new FormData(), mark, sample = null;
   try {
     fields = readFields();
     if ($("useFile").checked) {
@@ -1058,7 +1097,7 @@ async function go() {
       body.append("file", f); title = first.name; mark = [first.name, first.size, first.lastModified];
     } else {
       if (!S.sample) throw new FormError("Choose a sample or your own file.");
-      body.append("sample_id", S.sample.id); title = S.sample.title; mark = [S.sample.id];
+      body.append("sample_id", S.sample.id); title = S.sample.title; sample = S.sample.id; mark = [sample];
     }
     body.append("fields", JSON.stringify(fields));
   } catch (e) { fail(e); return; }
@@ -1072,7 +1111,7 @@ async function go() {
   try {
     const job = await post(body, key);
     if (typeof job.id !== "string") throw new ApiError(200, "bad_response", "");
-    const mine = { id: job.id, title, start: Date.now() };
+    const mine = { id: job.id, title, sample, start: Date.now() };
     remember(mine);
     await poll(mine);
   } catch (e) {
@@ -1114,7 +1153,7 @@ async function poll(job) {
         const result = readResult(j.result);
         S.step = "result";
         S.ticket++;  // a sample that still loads must not replace this result
-        S.lastLive = { kind: "live", result, at: Date.now(), title: job.title };
+        S.lastLive = { kind: "live", result, at: Date.now(), title: job.title, sample: job.sample };
         remember(null);
         openView("live", S.lastLive);
         lock(false);
@@ -1148,7 +1187,7 @@ function fileChanged() {
   clearStatus();
   const f = $("file").files[0];
   $("fileName").textContent = f ? f.name : "Drop a file here, or choose one";
-  $("fileInfo").textContent = f ? megabytes(Math.max(f.size, 50000)) + ". Select this area to change it." : "PDF, PNG or JPEG";
+  $("fileInfo").textContent = f ? size(f.size) + ". Select this area to change it." : "PDF, PNG or JPEG";
 }
 function useOwnFile() { $("useFile").checked = true; sourceChanged(); }
 

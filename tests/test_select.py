@@ -59,7 +59,7 @@ def test_good_answer():
 def test_input_shows_lines_positions_and_quoted_text():
     text = build_input(WORDS, FIELDS)
     assert text.endswith(
-        '[page 1]\ny=10 x=10 1"Total" x=80 2"$9\\""\ny=20 x=10 3"Tax"\n[page 2]\ny=20 x=10 4"End"'
+        '[page 1]\ny=10 | x=10: 1"Total" | x=80: 2"$9\\""\ny=20 | x=10: 3"Tax"\n[page 2]\ny=20 | x=10: 4"End"'
     )
     assert json.loads(text.split("\n")[1])[1]["name"] == "due date"
 

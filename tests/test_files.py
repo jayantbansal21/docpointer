@@ -4,7 +4,7 @@ import pytest
 from PIL import Image
 
 from docpointer.config import Settings
-from docpointer.files import check_file, load_pages
+from docpointer.files import check_file, load_pages, preview
 from docpointer.types import ExtractionError
 
 SETTINGS = Settings(_env_file=None, max_file_bytes=200_000, max_pixels=1_000_000)
@@ -97,3 +97,11 @@ def test_16_bit_gray_keeps_its_contrast():
     image.putpixel((1, 0), 0xF000)
     page = load_pages(encode(image, "PNG"), SETTINGS)[0]
     assert (page.getpixel((0, 0)), page.getpixel((1, 0))) == ((16,) * 3, (240,) * 3)
+
+
+@pytest.mark.parametrize(
+    ("size", "shown"), [((2800, 2000), (1400, 1000)), ((800, 4000), (600, 3000)), ((300, 900), (300, 900))]
+)
+def test_preview_size(size: tuple[int, int], shown: tuple[int, int]) -> None:
+    page = preview(Image.new("RGB", size), 1)
+    assert (page.width, page.height) == shown
