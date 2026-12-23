@@ -1,6 +1,6 @@
 # Docpointer
 
-**Demo:** https://app-production-5fd29e9e.up.railway.app
+**Demo:** https://docpointer.jayantbansal.com
 
 Docpointer finds fields in an invoice or a receipt, and shows where each value is on the page.
 
