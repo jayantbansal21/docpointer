@@ -1,0 +1,128 @@
+{
+  "fields": [
+    {
+      "name": "Company",
+      "description": "Name of the company or organization that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Order number",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Date of issue",
+      "description": "The date of the document itself",
+      "kind": "date"
+    },
+    {
+      "name": "Delivery date",
+      "description": "",
+      "kind": "date"
+    },
+    {
+      "name": "Contact person",
+      "description": "The person at the company who handles the document",
+      "kind": "text"
+    },
+    {
+      "name": "Sum before tax",
+      "description": "The sum of the lines before discount, shipping and tax",
+      "kind": "money"
+    },
+    {
+      "name": "State tax",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Total",
+      "description": "The final total of the document, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "Phone number",
+      "description": "Phone number of the company",
+      "kind": "text"
+    },
+    {
+      "name": "Discount",
+      "description": "The amount of the discount",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Company": "Mystic Harbor Boatyard Corp.",
+    "Order number": "PO_70031",
+    "Date of issue": "Jan 31, 2028",
+    "Delivery date": "Feb 14, 2028",
+    "Contact person": "Valentina Kruse",
+    "Sum before tax": "$2,191.80",
+    "State tax": "$139.18",
+    "Total": "$2,330.98",
+    "Phone number": null,
+    "Discount": null
+  },
+  "truth_boxes": {
+    "Company": [
+      1,
+      0.04229,
+      0.18225,
+      0.22831,
+      0.20306
+    ],
+    "Order number": [
+      1,
+      0.59933,
+      0.07232,
+      0.66505,
+      0.08982
+    ],
+    "Date of issue": [
+      1,
+      0.72645,
+      0.06935,
+      0.80757,
+      0.08716
+    ],
+    "Delivery date": [
+      1,
+      0.86782,
+      0.06557,
+      0.95009,
+      0.08421
+    ],
+    "Contact person": [
+      1,
+      0.68019,
+      0.17073,
+      0.78066,
+      0.18653
+    ],
+    "Sum before tax": [
+      1,
+      0.2644,
+      0.54248,
+      0.31987,
+      0.56056
+    ],
+    "State tax": [
+      1,
+      0.27499,
+      0.57473,
+      0.32021,
+      0.5926
+    ],
+    "Total": [
+      1,
+      0.25653,
+      0.60779,
+      0.32054,
+      0.62525
+    ],
+    "Phone number": null,
+    "Discount": null
+  },
+  "layout": "final-wide",
+  "damage": "strong"
+}

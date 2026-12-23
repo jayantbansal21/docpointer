@@ -1,0 +1,114 @@
+{
+  "fields": [
+    {
+      "name": "Supplier",
+      "description": "Name of the company that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Document number",
+      "description": "The number of this invoice, bill, receipt, order or credit note",
+      "kind": "text"
+    },
+    {
+      "name": "Issue date",
+      "description": "The date of the document",
+      "kind": "date"
+    },
+    {
+      "name": "Payment deadline",
+      "description": "The last day to pay",
+      "kind": "date"
+    },
+    {
+      "name": "Net amount",
+      "description": "The sum before tax",
+      "kind": "money"
+    },
+    {
+      "name": "Tax amount",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Payment received",
+      "description": "What the customer paid before this document",
+      "kind": "money"
+    },
+    {
+      "name": "Amount to pay",
+      "description": "The final amount that the customer must pay",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Supplier": "Ostrander Landscape Design",
+    "Document number": "OLD-1177",
+    "Issue date": "June 9, 2027",
+    "Payment deadline": "July 9, 2027",
+    "Net amount": "$4,553.00",
+    "Tax amount": "$273.18",
+    "Payment received": "-$1,000.00",
+    "Amount to pay": "$3,826.18"
+  },
+  "truth_boxes": {
+    "Supplier": [
+      1,
+      0.35484,
+      0.07526,
+      0.73226,
+      0.09635
+    ],
+    "Document number": [
+      1,
+      0.04032,
+      0.09635,
+      0.12903,
+      0.10604
+    ],
+    "Issue date": [
+      1,
+      0.03871,
+      0.15564,
+      0.13952,
+      0.16876
+    ],
+    "Payment deadline": [
+      1,
+      0.03871,
+      0.21494,
+      0.13226,
+      0.22805
+    ],
+    "Net amount": [
+      1,
+      0.88065,
+      0.45724,
+      0.95161,
+      0.4675
+    ],
+    "Tax amount": [
+      1,
+      0.89355,
+      0.48005,
+      0.95161,
+      0.48974
+    ],
+    "Payment received": [
+      1,
+      0.875,
+      0.50285,
+      0.95161,
+      0.51311
+    ],
+    "Amount to pay": [
+      1,
+      0.04032,
+      0.27423,
+      0.12097,
+      0.28563
+    ]
+  },
+  "layout": "test-sidebar",
+  "damage": "clean"
+}

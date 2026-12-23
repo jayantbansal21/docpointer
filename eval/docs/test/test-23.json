@@ -1,0 +1,95 @@
+{
+  "fields": [
+    {
+      "name": "Supplier",
+      "description": "Name of the company that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Document number",
+      "description": "The number of this invoice, bill, receipt, order or credit note",
+      "kind": "text"
+    },
+    {
+      "name": "Customer number",
+      "description": "The number of the customer or the account",
+      "kind": "text"
+    },
+    {
+      "name": "Issue date",
+      "description": "The date of the document",
+      "kind": "date"
+    },
+    {
+      "name": "Credit total",
+      "description": "The final credit amount, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "Tax amount",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Contact person",
+      "description": "",
+      "kind": "text"
+    }
+  ],
+  "truth": {
+    "Supplier": "Bellweather Rail Tours",
+    "Document number": "R-7-3320",
+    "Customer number": "BRT-48816",
+    "Issue date": "02/27/2027",
+    "Credit total": "-$1,065.60",
+    "Tax amount": null,
+    "Contact person": "Odalys Finch"
+  },
+  "truth_boxes": {
+    "Supplier": [
+      1,
+      0.18081,
+      0.1387,
+      0.38417,
+      0.15085
+    ],
+    "Document number": [
+      1,
+      0.82348,
+      0.06919,
+      0.90587,
+      0.07999
+    ],
+    "Customer number": [
+      1,
+      0.84394,
+      0.27884,
+      0.93277,
+      0.2891
+    ],
+    "Issue date": [
+      1,
+      0.8331,
+      0.31361,
+      0.93402,
+      0.32395
+    ],
+    "Credit total": [
+      1,
+      0.84614,
+      0.4493,
+      0.935,
+      0.46184
+    ],
+    "Tax amount": null,
+    "Contact person": [
+      1,
+      0.83045,
+      0.4835,
+      0.93545,
+      0.49672
+    ]
+  },
+  "layout": "test-credit",
+  "damage": "light"
+}

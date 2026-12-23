@@ -1,0 +1,178 @@
+from decimal import Decimal
+
+import pytest
+
+from docpointer.build import build_fields, is_date, same_value, to_number
+from docpointer.types import Box, FieldResult, FieldSpec, Kind, Word
+
+
+def line(*items: tuple[str, float], y: float = 0.1, first: int = 1, score: float = 0.99) -> list[Word]:
+    """Words of one line. Each item is (text, left edge). A character is 0.01 wide."""
+    return [
+        Word(id=i, text=t, page=1, box=Box(x0=x, y0=y, x1=x + 0.01 * len(t), y1=y + 0.02), score=score)
+        for i, (t, x) in enumerate(items, start=first)
+    ]
+
+
+def text_of(words: list[Word], ids: list[int]) -> str | None:
+    return " ".join(w.text for w in words if w.id in ids) or None
+
+
+def one(words: list[Word], ids: list[int], kind: Kind = "money") -> FieldResult:
+    second = text_of(words, ids)  # the second read agrees
+    return build_fields(words, [FieldSpec(name="x", kind=kind)], [ids], [second], 0.8)[0]
+
+
+@pytest.mark.parametrize(
+    ("text", "number"),
+    [
+        ("$1,740.40", "1740.40"), ("1.740,40 €", "1740.40"), ("1 740,40", "1740.40"), ("EUR 12", "12"),
+        ("1,234", "1234"), ("1.234.567", "1234567"), ("45.1", "45.1"), ("12,34,567.00", "1234567.00"),
+        ("(25.00)", "-25.00"), ("- $ 50.00", "-50.00"), ("$-50.00", "-50.00"), ("50.00-", "-50.00"),
+        ("50.00 CR", "-50.00"), ("19 %", "19"), ("Rs. 500", "500"), ("1234.56", "1234.56"),
+    ],
+)  # fmt: skip
+def test_numbers(text: str, number: str):
+    assert to_number(text) == Decimal(number)
+
+
+@pytest.mark.parametrize(
+    "text", ["2.260.50", "1,74O.40", "~45.10", "Total 5", "", "$", "1,23.45", "1..5", "-5-"]
+)
+def test_not_a_number(text: str):
+    assert to_number(text) is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "14 March 2027",
+        "Mar 14, 2027",
+        "2027-03-14",
+        "14/03/2027",
+        "03/14/27",
+        "14.03.2027",
+        "Mon 14th Mar 2027",
+    ],
+)
+def test_dates(text: str):
+    assert is_date(text)
+
+
+@pytest.mark.parametrize(
+    "text", ["", "14 Moon 2027", "32/13/2027", "31 February 2027", "2027", "14 March", "1 2 3 4"]
+)
+def test_not_a_date(text: str):
+    assert not is_date(text)
+
+
+def test_value_is_the_text_of_the_words():
+    result = one(line(("Total", 0.1), ("USD", 0.6), ("9.50", 0.64)), [3, 2, 3])
+    assert (result.value, result.word_ids, result.status) == ("USD 9.50", [2, 3], "ok")
+    assert result.box == Box(x0=0.6, y0=0.1, x1=0.68, y1=0.12000000000000001)
+
+
+def test_nothing_selected():
+    result = one(line(("Total", 0.1)), [])
+    assert (result.status, result.value, result.reasons) == ("not_found", None, [])
+
+
+def test_unknown_word_number_gives_no_value():
+    result = one(line(("9.50", 0.1)), [1, 99])
+    assert (result.status, result.value) == ("check", None)
+
+
+def test_low_score_and_bad_format():
+    assert "not sure" in one(line(("9.50", 0.1), score=0.79), [1]).reasons[0]
+    assert one(line(("2.260.50", 0.1)), [1]).status == "check"
+    assert one(line(("soon", 0.1)), [1], "date").status == "check"
+
+
+def test_gap_between_words_of_one_line():
+    words = line(("Oak", 0.1), ("and", 0.14), ("Son", 0.18))
+    assert one(words, [1, 3], "text").reasons == ["The words are not next to each other."]
+    two_lines = line(("12", 0.1), ("Oak", 0.13), ("Paid", 0.7)) + line(("Leeds", 0.1), y=0.13, first=4)
+    assert one(two_lines, [1, 2, 4], "text").status == "ok"
+
+
+def test_part_of_a_number_that_is_not_selected():
+    assert one(line(("1", 0.1), ("240.50", 0.115)), [2]).status == "check"
+    assert one(line(("-", 0.1), ("50.00", 0.115)), [2]).status == "check"
+    assert one(line(("50.00", 0.1), ("CR", 0.155)), [1]).status == "check"
+    assert one(line(("2", 0.1), ("240.50", 0.4)), [2]).status == "ok"
+
+
+@pytest.mark.parametrize(("total", "status"), [("11.00", "ok"), ("17.00", "check")])
+def test_total(total: str, status: str):
+    words = line(("10.00", 0.1)) + line(("1.00", 0.1), y=0.2, first=2) + line((total, 0.1), y=0.3, first=3)
+    fields = [FieldSpec(name=n, kind="money") for n in ("Subtotal", "Tax", "Total due")]
+    results = build_fields(words, fields, [[1], [2], [3]], [w.text for w in words[:3]], 0.8)
+    assert {r.status for r in results} == {status}
+
+
+def test_printed_amount_explains_the_total():
+    words = line(("10.00", 0.1)) + line(("1.00", 0.1), y=0.2, first=2) + line(("17.00", 0.1), y=0.3, first=3)
+    words += line(("Freight", 0.1), ("$6.00", 0.5), y=0.4, first=4)
+    fields = [FieldSpec(name=n, kind="money") for n in ("Subtotal", "Tax", "Total due")]
+    assert {
+        r.status for r in build_fields(words, fields, [[1], [2], [3]], [w.text for w in words[:3]], 0.8)
+    } == {"ok"}
+
+
+@pytest.mark.parametrize(
+    ("kind", "a", "b", "same"),
+    [
+        ("text", None, None, True),
+        ("text", "5", None, False),
+        ("text", None, "5", False),
+        ("text", "ACME Ltd", "Acme Ltd", True),
+        ("text", "F270340", "F27/0340", False),
+        ("text", "0012345", "12345", False),
+        ("text", "INV 1001", "ABC 1001", False),
+        ("text", "1.10", "1.1", False),
+        ("date", "04.10.-22.10.2027", "04.10. - 22.10.2027", True),
+        ("date", "15 April2028", "15 April 2028", True),
+        ("date", "1 12 2026", "11 2 2026", False),
+        ("money", "$1,920.00", "1920.00", True),
+        ("money", "1 920,00 €", "1920,00 €", True),
+        ("money", "(25.00)", "-25.00", True),
+        ("money", "Rs. 500", "₹500", True),
+        ("money", "$5.00", "5.00 USD", True),
+        ("money", "53,568.00", "$3,568.00", False),
+        ("money", "$50.00", "-$50.00", False),
+        ("money", "2.260.50", "2,260.50", False),
+        ("money", "$100.00", "€100.00", False),
+        ("money", "USD 100", "EUR 100", False),
+        ("money", "1.234", "1,234", False),
+        ("money", "$1.234", "1,234 USD", False),
+        ("number", "0.125", "125", False),
+        ("number", "1,234.567", "1,234,567", False),
+        ("number", "5%", "5", False),
+        ("number", "1,234", "1234", True),
+        ("number", "2.500", "2500", False),
+        ("money", "1.234 CR", "1,234 CR", False),
+        ("money", "€5", "5 USD", False),
+        ("money", "£5", "5 EUR", False),
+        ("money", "EUR 5", "$5", False),
+        ("money", "€5", "5 EUR", True),
+        ("money", "¥500", "JPY 500", True),
+    ],
+)
+def test_same_value(kind: str, a: str | None, b: str | None, same: bool):
+    assert same_value(a, b, kind) is same
+
+
+def test_second_read_never_becomes_the_value():
+    words, fields = line(("53,568.00", 0.1)), [FieldSpec(name="x", kind="money")]
+    wrong = build_fields(words, fields, [[1]], ["$3,568.00"], 0.8)[0]
+    assert (wrong.value, wrong.second_value, wrong.status) == ("53,568.00", "$3,568.00", "check")
+    assert not wrong.reads_agree
+    assert wrong.reasons == ["The second read found “$3,568.00”."]
+    missed = build_fields(words, fields, [[]], ["$3,568.00"], 0.8)[0]
+    assert (missed.value, missed.status) == (None, "check")
+    alone = build_fields(words, fields, [[1]], [None], 0.8)[0]
+    assert (alone.value, alone.status) == ("53,568.00", "check")
+
+
+def test_very_large_number_is_not_a_date():
+    assert not is_date("12-34-5678901234")

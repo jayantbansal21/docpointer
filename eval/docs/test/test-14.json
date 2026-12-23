@@ -1,0 +1,127 @@
+{
+  "fields": [
+    {
+      "name": "Supplier",
+      "description": "Name of the company that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Issue date",
+      "description": "The date of the document",
+      "kind": "date"
+    },
+    {
+      "name": "Order reference",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Delivery date",
+      "description": "The day on which the goods arrive",
+      "kind": "date"
+    },
+    {
+      "name": "Payment deadline",
+      "description": "The last day to pay",
+      "kind": "date"
+    },
+    {
+      "name": "Net amount",
+      "description": "The sum before tax",
+      "kind": "money"
+    },
+    {
+      "name": "Tax amount",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Payment received",
+      "description": "What the customer paid before this document",
+      "kind": "money"
+    },
+    {
+      "name": "Amount to pay",
+      "description": "The final amount that the customer must pay",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Supplier": "Imprimerie Beaulac",
+    "Issue date": "3 May 2027",
+    "Order reference": "FL-226",
+    "Delivery date": "29 April 2027",
+    "Payment deadline": "2 June 2027",
+    "Net amount": "5 218,00 €",
+    "Tax amount": "1 095,78 €",
+    "Payment received": "-2 000,00 €",
+    "Amount to pay": "4 313,78 €"
+  },
+  "truth_boxes": {
+    "Supplier": [
+      1,
+      0.65484,
+      0.0553,
+      0.92742,
+      0.07298
+    ],
+    "Issue date": [
+      1,
+      0.10484,
+      0.34949,
+      0.1879,
+      0.36089
+    ],
+    "Order reference": [
+      1,
+      0.31452,
+      0.34949,
+      0.36371,
+      0.35804
+    ],
+    "Delivery date": [
+      1,
+      0.52419,
+      0.34949,
+      0.62097,
+      0.36089
+    ],
+    "Payment deadline": [
+      1,
+      0.73387,
+      0.34949,
+      0.81855,
+      0.36089
+    ],
+    "Net amount": [
+      1,
+      0.85,
+      0.57469,
+      0.92742,
+      0.58495
+    ],
+    "Tax amount": [
+      1,
+      0.85,
+      0.59977,
+      0.92742,
+      0.61003
+    ],
+    "Payment received": [
+      1,
+      0.84355,
+      0.64994,
+      0.92742,
+      0.66021
+    ],
+    "Amount to pay": [
+      1,
+      0.82903,
+      0.67446,
+      0.92742,
+      0.68586
+    ]
+  },
+  "layout": "test-euro",
+  "damage": "clean"
+}

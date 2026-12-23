@@ -1,0 +1,128 @@
+{
+  "fields": [
+    {
+      "name": "Company",
+      "description": "Name of the company or organization that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Customer name",
+      "description": "The person or the company that the document is for",
+      "kind": "text"
+    },
+    {
+      "name": "Customer ID",
+      "description": "The customer, account, policy or member number",
+      "kind": "text"
+    },
+    {
+      "name": "Date of issue",
+      "description": "The date of the document itself",
+      "kind": "date"
+    },
+    {
+      "name": "Pay by",
+      "description": "The last date for the payment",
+      "kind": "date"
+    },
+    {
+      "name": "Period covered",
+      "description": "The first day and the last day, as printed",
+      "kind": "text"
+    },
+    {
+      "name": "Late fee",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Total",
+      "description": "The final total of the document, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "VAT",
+      "description": "The amount of value added tax",
+      "kind": "money"
+    },
+    {
+      "name": "Phone number",
+      "description": "Phone number of the company",
+      "kind": "text"
+    }
+  ],
+  "truth": {
+    "Company": "Alder Creek Homeowners Association",
+    "Customer name": "Thaddeus Nwosu",
+    "Customer ID": "LOT 0418-B",
+    "Date of issue": "March 15, 2028",
+    "Pay by": "April 10, 2028",
+    "Period covered": "April 1 - June 30, 2028",
+    "Late fee": "$35.00",
+    "Total": "$530.00",
+    "VAT": null,
+    "Phone number": null
+  },
+  "truth_boxes": {
+    "Company": [
+      1,
+      0.06452,
+      0.05644,
+      0.4879,
+      0.06842
+    ],
+    "Customer name": [
+      1,
+      0.07581,
+      0.22292,
+      0.2371,
+      0.23375
+    ],
+    "Customer ID": [
+      1,
+      0.51129,
+      0.22349,
+      0.62661,
+      0.23375
+    ],
+    "Date of issue": [
+      1,
+      0.07581,
+      0.33238,
+      0.225,
+      0.3455
+    ],
+    "Pay by": [
+      1,
+      0.51129,
+      0.33238,
+      0.64758,
+      0.34607
+    ],
+    "Period covered": [
+      1,
+      0.07581,
+      0.27765,
+      0.29516,
+      0.29133
+    ],
+    "Late fee": [
+      1,
+      0.07581,
+      0.44185,
+      0.14274,
+      0.45325
+    ],
+    "Total": [
+      1,
+      0.51129,
+      0.44128,
+      0.59274,
+      0.45382
+    ],
+    "VAT": null,
+    "Phone number": null
+  },
+  "layout": "final-form",
+  "damage": "clean"
+}

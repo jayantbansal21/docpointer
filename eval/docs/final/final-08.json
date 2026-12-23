@@ -1,0 +1,128 @@
+{
+  "fields": [
+    {
+      "name": "Company",
+      "description": "Name of the company or organization that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Invoice ID",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Date of issue",
+      "description": "The date of the document itself",
+      "kind": "date"
+    },
+    {
+      "name": "Pay by",
+      "description": "The last date for the payment",
+      "kind": "date"
+    },
+    {
+      "name": "Sum before tax",
+      "description": "The sum of the lines before discount, shipping and tax",
+      "kind": "money"
+    },
+    {
+      "name": "VAT",
+      "description": "The amount of value added tax",
+      "kind": "money"
+    },
+    {
+      "name": "Total",
+      "description": "The final total of the document, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "Phone number",
+      "description": "Phone number of the company",
+      "kind": "text"
+    },
+    {
+      "name": "Discount",
+      "description": "The amount of the discount",
+      "kind": "money"
+    },
+    {
+      "name": "Already paid",
+      "description": "The amount that the customer paid before",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Company": "Blackwater Bridge & Structural Engineering Consultants LLP",
+    "Invoice ID": "BBS/2028/017-B",
+    "Date of issue": "21 February 2028",
+    "Pay by": "22 March 2028",
+    "Sum before tax": "£5,465.00",
+    "VAT": "£1,093.00",
+    "Total": "£6,558.00",
+    "Phone number": "01632 960 881",
+    "Discount": null,
+    "Already paid": null
+  },
+  "truth_boxes": {
+    "Company": [
+      1,
+      0.07837,
+      0.0629,
+      0.64779,
+      0.07863
+    ],
+    "Invoice ID": [
+      1,
+      0.79257,
+      0.06504,
+      0.91761,
+      0.07335
+    ],
+    "Date of issue": [
+      1,
+      0.13186,
+      0.21098,
+      0.26902,
+      0.22388
+    ],
+    "Pay by": [
+      1,
+      0.40651,
+      0.21031,
+      0.5235,
+      0.21974
+    ],
+    "Sum before tax": [
+      1,
+      0.84883,
+      0.58442,
+      0.91985,
+      0.59487
+    ],
+    "VAT": [
+      1,
+      0.84897,
+      0.61008,
+      0.91998,
+      0.61996
+    ],
+    "Total": [
+      1,
+      0.07808,
+      0.16358,
+      0.30001,
+      0.19494
+    ],
+    "Phone number": [
+      1,
+      0.10696,
+      0.87539,
+      0.18925,
+      0.88187
+    ],
+    "Discount": null,
+    "Already paid": null
+  },
+  "layout": "final-big",
+  "damage": "light"
+}

@@ -1,0 +1,128 @@
+{
+  "fields": [
+    {
+      "name": "Company",
+      "description": "Name of the company or organization that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Customer name",
+      "description": "The person or the company that the document is for",
+      "kind": "text"
+    },
+    {
+      "name": "Credit note number",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Original invoice",
+      "description": "The number of the invoice that this credit corrects",
+      "kind": "text"
+    },
+    {
+      "name": "Customer PO",
+      "description": "The purchase order number of the customer",
+      "kind": "text"
+    },
+    {
+      "name": "Date of issue",
+      "description": "The date of the document itself",
+      "kind": "date"
+    },
+    {
+      "name": "State tax",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Credited amount",
+      "description": "The total that the customer gets back, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "Shipping cost",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Phone number",
+      "description": "Phone number of the company",
+      "kind": "text"
+    }
+  ],
+  "truth": {
+    "Company": "Gantry Office Technologies, LLC",
+    "Customer name": "Mapleton School District",
+    "Credit note number": "CM-6604-R",
+    "Original invoice": "INV-91827",
+    "Customer PO": "MSD 28/0144",
+    "Date of issue": "March 6, 2028",
+    "State tax": "($27.65)",
+    "Credited amount": "($363.40)",
+    "Shipping cost": null,
+    "Phone number": null
+  },
+  "truth_boxes": {
+    "Company": [
+      1,
+      0.35211,
+      0.1192,
+      0.63212,
+      0.13435
+    ],
+    "Customer name": [
+      1,
+      0.35178,
+      0.14201,
+      0.56728,
+      0.15668
+    ],
+    "Credit note number": [
+      1,
+      0.35148,
+      0.16595,
+      0.45242,
+      0.17638
+    ],
+    "Original invoice": [
+      1,
+      0.35082,
+      0.21156,
+      0.44127,
+      0.22191
+    ],
+    "Customer PO": [
+      1,
+      0.35045,
+      0.23379,
+      0.46595,
+      0.24717
+    ],
+    "Date of issue": [
+      1,
+      0.35111,
+      0.18819,
+      0.47548,
+      0.20163
+    ],
+    "State tax": [
+      1,
+      0.65458,
+      0.45095,
+      0.72652,
+      0.46344
+    ],
+    "Credited amount": [
+      1,
+      0.63288,
+      0.50154,
+      0.72579,
+      0.51361
+    ],
+    "Shipping cost": null,
+    "Phone number": null
+  },
+  "layout": "final-memo",
+  "damage": "light"
+}

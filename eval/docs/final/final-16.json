@@ -1,0 +1,89 @@
+{
+  "fields": [
+    {
+      "name": "Company",
+      "description": "Name of the company or organization that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Receipt number",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Total",
+      "description": "The final total of the document, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "Change given",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "VAT",
+      "description": "The amount of value added tax",
+      "kind": "money"
+    },
+    {
+      "name": "Tip",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Discount",
+      "description": "The amount of the discount",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Company": "Bramble & Oats Bakery",
+    "Receipt number": "#004-7719",
+    "Total": "£25.20",
+    "Change given": "£4.80",
+    "VAT": "£1.13",
+    "Tip": null,
+    "Discount": null
+  },
+  "truth_boxes": {
+    "Company": [
+      1,
+      0.22812,
+      0.07598,
+      0.77187,
+      0.10678
+    ],
+    "Receipt number": [
+      1,
+      0.75469,
+      0.2423,
+      0.92188,
+      0.25667
+    ],
+    "Total": [
+      1,
+      0.73594,
+      0.70637,
+      0.89062,
+      0.72793
+    ],
+    "Change given": [
+      1,
+      0.83281,
+      0.8193,
+      0.92188,
+      0.83368
+    ],
+    "VAT": [
+      1,
+      0.84375,
+      0.85626,
+      0.92188,
+      0.87064
+    ],
+    "Tip": null,
+    "Discount": null
+  },
+  "layout": "final-ticket",
+  "damage": "clean"
+}

@@ -1,0 +1,95 @@
+{
+  "fields": [
+    {
+      "name": "Supplier",
+      "description": "Name of the company that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Customer number",
+      "description": "The number of the customer or the account",
+      "kind": "text"
+    },
+    {
+      "name": "Payment deadline",
+      "description": "The last day to pay",
+      "kind": "date"
+    },
+    {
+      "name": "Opening balance",
+      "description": "The balance before this period",
+      "kind": "money"
+    },
+    {
+      "name": "Amount to pay",
+      "description": "The final amount that the customer must pay",
+      "kind": "money"
+    },
+    {
+      "name": "Consumption",
+      "description": "The quantity used in this period",
+      "kind": "number"
+    },
+    {
+      "name": "Deposit",
+      "description": "",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Supplier": "Greater Elmbury Heat",
+    "Customer number": "GEH 700 418",
+    "Payment deadline": "15 January 2027",
+    "Opening balance": "-£22.71",
+    "Amount to pay": "£212.07",
+    "Consumption": "1,846",
+    "Deposit": null
+  },
+  "truth_boxes": {
+    "Supplier": [
+      1,
+      0.08017,
+      0.05263,
+      0.39268,
+      0.07995
+    ],
+    "Customer number": [
+      1,
+      0.63843,
+      0.19279,
+      0.74909,
+      0.20404
+    ],
+    "Payment deadline": [
+      1,
+      0.63935,
+      0.13806,
+      0.77104,
+      0.15292
+    ],
+    "Opening balance": [
+      1,
+      0.86339,
+      0.46507,
+      0.92404,
+      0.47531
+    ],
+    "Amount to pay": [
+      1,
+      0.6404,
+      0.08105,
+      0.72772,
+      0.09438
+    ],
+    "Consumption": [
+      1,
+      0.88179,
+      0.33752,
+      0.92634,
+      0.34932
+    ],
+    "Deposit": null
+  },
+  "layout": "test-phone",
+  "damage": "strong"
+}

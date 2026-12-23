@@ -1,0 +1,128 @@
+{
+  "fields": [
+    {
+      "name": "Company",
+      "description": "Name of the company or organization that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Customer name",
+      "description": "The person or the company that the document is for",
+      "kind": "text"
+    },
+    {
+      "name": "Invoice ID",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Date of issue",
+      "description": "The date of the document itself",
+      "kind": "date"
+    },
+    {
+      "name": "Weight in kg",
+      "description": "The total weight",
+      "kind": "number"
+    },
+    {
+      "name": "Sum before tax",
+      "description": "The sum of the lines before discount, shipping and tax",
+      "kind": "money"
+    },
+    {
+      "name": "Shipping cost",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Total",
+      "description": "The final total of the document, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "VAT",
+      "description": "The amount of value added tax",
+      "kind": "money"
+    },
+    {
+      "name": "IBAN",
+      "description": "Bank account of the company",
+      "kind": "text"
+    }
+  ],
+  "truth": {
+    "Company": "Malatya Kuru Meyve Gida A.S.",
+    "Customer name": "Copperhill Wholefoods Inc.",
+    "Invoice ID": "PI-2028/06",
+    "Date of issue": "17 January 2028",
+    "Weight in kg": "950",
+    "Sum before tax": "$6,215.00",
+    "Shipping cost": "$1,875.00",
+    "Total": "$8,090.00",
+    "VAT": null,
+    "IBAN": null
+  },
+  "truth_boxes": {
+    "Company": [
+      1,
+      0.04561,
+      0.17661,
+      0.22691,
+      0.19435
+    ],
+    "Customer name": [
+      1,
+      0.36488,
+      0.17661,
+      0.52965,
+      0.19435
+    ],
+    "Invoice ID": [
+      1,
+      0.60433,
+      0.07581,
+      0.66933,
+      0.09113
+    ],
+    "Date of issue": [
+      1,
+      0.71608,
+      0.07581,
+      0.81186,
+      0.09274
+    ],
+    "Weight in kg": [
+      1,
+      0.9333,
+      0.075,
+      0.95439,
+      0.08871
+    ],
+    "Sum before tax": [
+      1,
+      0.26568,
+      0.50242,
+      0.31927,
+      0.52016
+    ],
+    "Shipping cost": [
+      1,
+      0.26568,
+      0.53468,
+      0.31927,
+      0.55242
+    ],
+    "Total": [
+      1,
+      0.26226,
+      0.56774,
+      0.31927,
+      0.58468
+    ],
+    "VAT": null,
+    "IBAN": null
+  },
+  "layout": "final-wide",
+  "damage": "clean"
+}

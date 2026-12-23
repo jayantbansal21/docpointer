@@ -1,0 +1,101 @@
+{
+  "fields": [
+    {
+      "name": "Vendor name",
+      "description": "The company that sent the document",
+      "kind": "text"
+    },
+    {
+      "name": "Order number",
+      "description": "The purchase order number",
+      "kind": "text"
+    },
+    {
+      "name": "Delivery date",
+      "description": "",
+      "kind": "date"
+    },
+    {
+      "name": "Contact person",
+      "description": "The buyer or the person to contact",
+      "kind": "text"
+    },
+    {
+      "name": "Subtotal",
+      "description": "The sum before tax",
+      "kind": "money"
+    },
+    {
+      "name": "Tax",
+      "description": "The tax amount",
+      "kind": "money"
+    },
+    {
+      "name": "Total due",
+      "description": "The full amount to pay",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Vendor name": "Trellis Automation Inc.",
+    "Order number": "PO-66120",
+    "Delivery date": "2027-02-09",
+    "Contact person": "Maren Oduya",
+    "Subtotal": "$4,867.05",
+    "Tax": "$292.02",
+    "Total due": "$5,304.07"
+  },
+  "truth_boxes": {
+    "Vendor name": [
+      1,
+      0.70242,
+      0.05131,
+      0.94355,
+      0.06271
+    ],
+    "Order number": [
+      1,
+      0.06935,
+      0.17503,
+      0.15403,
+      0.18472
+    ],
+    "Delivery date": [
+      1,
+      0.66129,
+      0.17503,
+      0.75645,
+      0.18472
+    ],
+    "Contact person": [
+      1,
+      0.06935,
+      0.23204,
+      0.18145,
+      0.24458
+    ],
+    "Subtotal": [
+      2,
+      0.86452,
+      0.29418,
+      0.94355,
+      0.30559
+    ],
+    "Tax": [
+      2,
+      0.87903,
+      0.31813,
+      0.94355,
+      0.32896
+    ],
+    "Total due": [
+      2,
+      0.86452,
+      0.36602,
+      0.94355,
+      0.37799
+    ]
+  },
+  "layout": "dev-grid",
+  "damage": "clean"
+}

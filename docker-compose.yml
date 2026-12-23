@@ -1,0 +1,49 @@
+x-app: &app
+  build: .
+  image: docpointer
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    DATABASE_URL: postgresql://docpointer:docpointer@postgres:5432/docpointer
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      # Local values only. The port is open on this computer only.
+      POSTGRES_USER: docpointer
+      POSTGRES_PASSWORD: docpointer
+      POSTGRES_DB: docpointer
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "docpointer"]
+      interval: 2s
+      retries: 15
+
+  migrate:
+    <<: *app
+    command: ["python", "-m", "docpointer.migrate"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *app
+    command: ["python", "-m", "docpointer.api"]
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/ready')"]
+      interval: 10s
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "docpointer.worker"]
+    restart: unless-stopped
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+volumes:
+  postgres:

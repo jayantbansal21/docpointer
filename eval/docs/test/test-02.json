@@ -1,0 +1,121 @@
+{
+  "fields": [
+    {
+      "name": "Supplier",
+      "description": "Name of the company that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Document number",
+      "description": "The number of this invoice, bill, receipt, order or credit note",
+      "kind": "text"
+    },
+    {
+      "name": "Issue date",
+      "description": "The date of the document",
+      "kind": "date"
+    },
+    {
+      "name": "Payment deadline",
+      "description": "The last day to pay",
+      "kind": "date"
+    },
+    {
+      "name": "Billing period",
+      "description": "The first and the last day of the service",
+      "kind": "text"
+    },
+    {
+      "name": "Net amount",
+      "description": "The sum before tax",
+      "kind": "money"
+    },
+    {
+      "name": "Discount",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Amount to pay",
+      "description": "The final amount that the customer must pay",
+      "kind": "money"
+    },
+    {
+      "name": "IBAN",
+      "description": "The bank account of the supplier",
+      "kind": "text"
+    }
+  ],
+  "truth": {
+    "Supplier": "Wexcombe Piano Repairs",
+    "Document number": "WPR 0562",
+    "Issue date": "18 October 2027",
+    "Payment deadline": "17 November 2027",
+    "Billing period": "4 Oct - 8 Oct 2027",
+    "Net amount": "£1,594.80",
+    "Discount": "(£150.00)",
+    "Amount to pay": "£1,763.76",
+    "IBAN": null
+  },
+  "truth_boxes": {
+    "Supplier": [
+      1,
+      0.34761,
+      0.07178,
+      0.70525,
+      0.09875
+    ],
+    "Document number": [
+      1,
+      0.0335,
+      0.09891,
+      0.12803,
+      0.11054
+    ],
+    "Issue date": [
+      1,
+      0.03448,
+      0.15658,
+      0.18468,
+      0.16983
+    ],
+    "Payment deadline": [
+      1,
+      0.03549,
+      0.2157,
+      0.20584,
+      0.22912
+    ],
+    "Billing period": [
+      1,
+      0.03753,
+      0.33602,
+      0.20463,
+      0.34769
+    ],
+    "Net amount": [
+      1,
+      0.87181,
+      0.45227,
+      0.95104,
+      0.46492
+    ],
+    "Discount": [
+      1,
+      0.87742,
+      0.49788,
+      0.95181,
+      0.51048
+    ],
+    "Amount to pay": [
+      1,
+      0.03652,
+      0.27682,
+      0.12625,
+      0.29069
+    ],
+    "IBAN": null
+  },
+  "layout": "test-sidebar",
+  "damage": "light"
+}

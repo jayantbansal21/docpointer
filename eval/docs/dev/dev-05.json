@@ -1,0 +1,114 @@
+{
+  "fields": [
+    {
+      "name": "Vendor name",
+      "description": "The company that sent the document",
+      "kind": "text"
+    },
+    {
+      "name": "Account number",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Invoice date",
+      "description": "",
+      "kind": "date"
+    },
+    {
+      "name": "Due date",
+      "description": "The last day for the payment",
+      "kind": "date"
+    },
+    {
+      "name": "Previous balance",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Amount paid",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Total due",
+      "description": "The full amount to pay",
+      "kind": "money"
+    },
+    {
+      "name": "Tax",
+      "description": "The tax amount",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Vendor name": "Northlight Energy",
+    "Account number": "NL 3390 1175",
+    "Invoice date": "6 May 2027",
+    "Due date": "27 May 2027",
+    "Previous balance": "£121.40",
+    "Amount paid": "-£60.00",
+    "Total due": "£169.13",
+    "Tax": "£5.13"
+  },
+  "truth_boxes": {
+    "Vendor name": [
+      1,
+      0.06452,
+      0.03706,
+      0.34839,
+      0.05872
+    ],
+    "Account number": [
+      1,
+      0.77419,
+      0.11403,
+      0.88065,
+      0.12258
+    ],
+    "Invoice date": [
+      1,
+      0.77419,
+      0.13455,
+      0.8629,
+      0.14538
+    ],
+    "Due date": [
+      1,
+      0.68065,
+      0.27993,
+      0.8371,
+      0.29704
+    ],
+    "Previous balance": [
+      1,
+      0.86855,
+      0.38997,
+      0.93548,
+      0.39909
+    ],
+    "Amount paid": [
+      1,
+      0.87177,
+      0.42075,
+      0.93548,
+      0.42987
+    ],
+    "Total due": [
+      1,
+      0.38226,
+      0.27993,
+      0.47823,
+      0.29418
+    ],
+    "Tax": [
+      1,
+      0.88871,
+      0.51311,
+      0.93548,
+      0.52223
+    ]
+  },
+  "layout": "dev-band",
+  "damage": "clean"
+}

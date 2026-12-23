@@ -1,0 +1,51 @@
+{
+  "id": "clean-invoice",
+  "title": "Clean invoice",
+  "note": "A sharp page with a deposit before the amount due.",
+  "fields": [
+    {
+      "name": "Vendor name",
+      "description": "The company that sent the document",
+      "kind": "text"
+    },
+    {
+      "name": "Invoice number",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Invoice date",
+      "description": "",
+      "kind": "date"
+    },
+    {
+      "name": "Due date",
+      "description": "The last day for the payment",
+      "kind": "date"
+    },
+    {
+      "name": "Subtotal",
+      "description": "The sum before tax",
+      "kind": "money"
+    },
+    {
+      "name": "Tax",
+      "description": "The tax amount",
+      "kind": "money"
+    },
+    {
+      "name": "Total due",
+      "description": "The final amount to pay",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Vendor name": "Harborlight Studio",
+    "Invoice number": "HS-2027-031",
+    "Invoice date": "April 6, 2027",
+    "Due date": "May 6, 2027",
+    "Subtotal": "$4,005.00",
+    "Tax": "$220.28",
+    "Total due": "$3,225.28"
+  }
+}

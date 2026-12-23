@@ -1,0 +1,101 @@
+{
+  "fields": [
+    {
+      "name": "Vendor name",
+      "description": "The company that sent the document",
+      "kind": "text"
+    },
+    {
+      "name": "Invoice number",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Invoice date",
+      "description": "",
+      "kind": "date"
+    },
+    {
+      "name": "Due date",
+      "description": "The last day for the payment",
+      "kind": "date"
+    },
+    {
+      "name": "Subtotal",
+      "description": "The sum before tax",
+      "kind": "money"
+    },
+    {
+      "name": "Tax",
+      "description": "The tax amount",
+      "kind": "money"
+    },
+    {
+      "name": "Total due",
+      "description": "The full amount to pay",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Vendor name": "Larkfield Office Supply",
+    "Invoice number": "LF-20418",
+    "Invoice date": "02/12/2027",
+    "Due date": "03/14/2027",
+    "Subtotal": "$1,219.00",
+    "Tax": "$97.52",
+    "Total due": "$1,316.52"
+  },
+  "truth_boxes": {
+    "Vendor name": [
+      1,
+      0.07258,
+      0.05815,
+      0.40403,
+      0.07811
+    ],
+    "Invoice number": [
+      1,
+      0.85081,
+      0.1049,
+      0.92742,
+      0.11403
+    ],
+    "Invoice date": [
+      1,
+      0.83629,
+      0.12543,
+      0.92742,
+      0.13455
+    ],
+    "Due date": [
+      1,
+      0.83629,
+      0.14595,
+      0.92742,
+      0.15507
+    ],
+    "Subtotal": [
+      1,
+      0.84516,
+      0.48746,
+      0.92742,
+      0.49943
+    ],
+    "Tax": [
+      1,
+      0.87097,
+      0.5114,
+      0.92742,
+      0.52281
+    ],
+    "Total due": [
+      1,
+      0.84516,
+      0.53478,
+      0.92742,
+      0.54789
+    ]
+  },
+  "layout": "dev-classic",
+  "damage": "clean"
+}

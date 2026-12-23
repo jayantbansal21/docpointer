@@ -1,0 +1,95 @@
+{
+  "fields": [
+    {
+      "name": "Supplier",
+      "description": "Name of the company that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Document number",
+      "description": "The number of this invoice, bill, receipt, order or credit note",
+      "kind": "text"
+    },
+    {
+      "name": "Issue date",
+      "description": "The date of the document",
+      "kind": "date"
+    },
+    {
+      "name": "Net amount",
+      "description": "The sum before tax",
+      "kind": "money"
+    },
+    {
+      "name": "Tax amount",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Amount to pay",
+      "description": "The final amount that the customer must pay",
+      "kind": "money"
+    },
+    {
+      "name": "Change",
+      "description": "The cash that the customer got back",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Supplier": "Quickpump Fuel 218",
+    "Document number": "883-10277",
+    "Issue date": "2027-07-03",
+    "Net amount": "$39.81",
+    "Tax amount": "$1.99",
+    "Amount to pay": "$41.80",
+    "Change": null
+  },
+  "truth_boxes": {
+    "Supplier": [
+      1,
+      0.07143,
+      0.08571,
+      0.61071,
+      0.12286
+    ],
+    "Document number": [
+      1,
+      0.22143,
+      0.27429,
+      0.41429,
+      0.29429
+    ],
+    "Issue date": [
+      1,
+      0.17857,
+      0.32,
+      0.39286,
+      0.34
+    ],
+    "Net amount": [
+      1,
+      0.15714,
+      0.65714,
+      0.28571,
+      0.68286
+    ],
+    "Tax amount": [
+      1,
+      0.15714,
+      0.70429,
+      0.26429,
+      0.73
+    ],
+    "Amount to pay": [
+      1,
+      0.24503,
+      0.74429,
+      0.41825,
+      0.77714
+    ],
+    "Change": null
+  },
+  "layout": "test-slip",
+  "damage": "clean"
+}

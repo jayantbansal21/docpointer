@@ -1,0 +1,121 @@
+{
+  "fields": [
+    {
+      "name": "Supplier",
+      "description": "Name of the company that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Document number",
+      "description": "The number of this invoice, bill, receipt, order or credit note",
+      "kind": "text"
+    },
+    {
+      "name": "Issue date",
+      "description": "The date of the document",
+      "kind": "date"
+    },
+    {
+      "name": "Billing period",
+      "description": "The first and the last day of the service",
+      "kind": "text"
+    },
+    {
+      "name": "Payment deadline",
+      "description": "The last day to pay",
+      "kind": "date"
+    },
+    {
+      "name": "Net amount",
+      "description": "The sum before tax",
+      "kind": "money"
+    },
+    {
+      "name": "Tax amount",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Payment received",
+      "description": "What the customer paid before this document",
+      "kind": "money"
+    },
+    {
+      "name": "Amount to pay",
+      "description": "The final amount that the customer must pay",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Supplier": "Tischlerei Moosgrund",
+    "Document number": "SR-0077",
+    "Issue date": "28.10.2027",
+    "Billing period": "04.10. - 22.10.2027",
+    "Payment deadline": null,
+    "Net amount": "EUR 9.240,50",
+    "Tax amount": "EUR 1.848,10",
+    "Payment received": "-EUR 6.000,00",
+    "Amount to pay": "EUR 5.088,60"
+  },
+  "truth_boxes": {
+    "Supplier": [
+      1,
+      0.65443,
+      0.05481,
+      0.93121,
+      0.07537
+    ],
+    "Document number": [
+      1,
+      0.10605,
+      0.34781,
+      0.16903,
+      0.35663
+    ],
+    "Issue date": [
+      1,
+      0.38589,
+      0.349,
+      0.4658,
+      0.35789
+    ],
+    "Billing period": [
+      1,
+      0.66492,
+      0.35019,
+      0.8037,
+      0.35933
+    ],
+    "Payment deadline": null,
+    "Net amount": [
+      1,
+      0.82371,
+      0.54756,
+      0.92702,
+      0.55826
+    ],
+    "Tax amount": [
+      1,
+      0.82349,
+      0.57264,
+      0.9268,
+      0.58335
+    ],
+    "Payment received": [
+      1,
+      0.81742,
+      0.62279,
+      0.92638,
+      0.63352
+    ],
+    "Amount to pay": [
+      1,
+      0.81236,
+      0.64614,
+      0.92618,
+      0.65974
+    ]
+  },
+  "layout": "test-euro",
+  "damage": "light"
+}

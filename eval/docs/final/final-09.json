@@ -1,0 +1,134 @@
+{
+  "fields": [
+    {
+      "name": "Company",
+      "description": "Name of the company or organization that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Customer name",
+      "description": "The person or the company that the document is for",
+      "kind": "text"
+    },
+    {
+      "name": "Invoice ID",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Date of issue",
+      "description": "The date of the document itself",
+      "kind": "date"
+    },
+    {
+      "name": "Sum before tax",
+      "description": "The sum of the lines before discount, shipping and tax",
+      "kind": "money"
+    },
+    {
+      "name": "Discount",
+      "description": "The amount of the discount",
+      "kind": "money"
+    },
+    {
+      "name": "Shipping cost",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "State tax",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Total",
+      "description": "The final total of the document, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "Pay by",
+      "description": "The last date for the payment",
+      "kind": "date"
+    }
+  ],
+  "truth": {
+    "Company": "Oku Ceramics",
+    "Customer name": "Restaurant Tamarack",
+    "Invoice ID": "OC-1183",
+    "Date of issue": "Feb 9, 2028",
+    "Sum before tax": "$1,116.00",
+    "Discount": "-$111.60",
+    "Shipping cost": "$46.80",
+    "State tax": "$62.78",
+    "Total": "$1,113.98",
+    "Pay by": null
+  },
+  "truth_boxes": {
+    "Company": [
+      1,
+      0.09322,
+      0.05667,
+      0.23223,
+      0.0701
+    ],
+    "Customer name": [
+      1,
+      0.0866,
+      0.2841,
+      0.2554,
+      0.29626
+    ],
+    "Invoice ID": [
+      1,
+      0.86151,
+      0.0702,
+      0.93193,
+      0.08035
+    ],
+    "Date of issue": [
+      1,
+      0.1945,
+      0.20527,
+      0.28757,
+      0.2186
+    ],
+    "Sum before tax": [
+      1,
+      0.84239,
+      0.53011,
+      0.91853,
+      0.54319
+    ],
+    "Discount": [
+      1,
+      0.84815,
+      0.55529,
+      0.91779,
+      0.56656
+    ],
+    "Shipping cost": [
+      1,
+      0.86362,
+      0.6057,
+      0.91632,
+      0.61672
+    ],
+    "State tax": [
+      1,
+      0.86435,
+      0.58061,
+      0.91706,
+      0.59164
+    ],
+    "Total": [
+      1,
+      0.08969,
+      0.15357,
+      0.3334,
+      0.19189
+    ],
+    "Pay by": null
+  },
+  "layout": "final-big",
+  "damage": "strong"
+}

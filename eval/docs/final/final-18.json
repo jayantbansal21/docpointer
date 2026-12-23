@@ -1,0 +1,89 @@
+{
+  "fields": [
+    {
+      "name": "Company",
+      "description": "Name of the company or organization that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Receipt number",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Date of issue",
+      "description": "The date of the document itself",
+      "kind": "date"
+    },
+    {
+      "name": "Total",
+      "description": "The final total of the document, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "Change given",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Late fee",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Customer PO",
+      "description": "The purchase order number of the customer",
+      "kind": "text"
+    }
+  ],
+  "truth": {
+    "Company": "RIVERBEND CINEMA",
+    "Receipt number": "609-118-27",
+    "Date of issue": "03/04/2028",
+    "Total": "$57.50",
+    "Change given": "$2.50",
+    "Late fee": null,
+    "Customer PO": null
+  },
+  "truth_boxes": {
+    "Company": [
+      1,
+      0.28607,
+      0.07861,
+      0.7367,
+      0.11029
+    ],
+    "Receipt number": [
+      1,
+      0.74155,
+      0.22961,
+      0.92948,
+      0.24878
+    ],
+    "Date of issue": [
+      1,
+      0.74049,
+      0.26602,
+      0.92845,
+      0.28631
+    ],
+    "Total": [
+      1,
+      0.73201,
+      0.72406,
+      0.88435,
+      0.75487
+    ],
+    "Change given": [
+      1,
+      0.81787,
+      0.84669,
+      0.91219,
+      0.86897
+    ],
+    "Late fee": null,
+    "Customer PO": null
+  },
+  "layout": "final-ticket",
+  "damage": "strong"
+}

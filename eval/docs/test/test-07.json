@@ -1,0 +1,95 @@
+{
+  "fields": [
+    {
+      "name": "Supplier",
+      "description": "Name of the company that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Customer number",
+      "description": "The number of the customer or the account",
+      "kind": "text"
+    },
+    {
+      "name": "Billing period",
+      "description": "The first and the last day of the service",
+      "kind": "text"
+    },
+    {
+      "name": "Opening balance",
+      "description": "The balance before this period",
+      "kind": "money"
+    },
+    {
+      "name": "Payment received",
+      "description": "What the customer paid before this document",
+      "kind": "money"
+    },
+    {
+      "name": "Amount to pay",
+      "description": "The final amount that the customer must pay",
+      "kind": "money"
+    },
+    {
+      "name": "Payment deadline",
+      "description": "The last day to pay",
+      "kind": "date"
+    }
+  ],
+  "truth": {
+    "Supplier": "Saltmarsh Marina",
+    "Customer number": "SM-2045",
+    "Billing period": "Jul 1 - Jul 31, 2027",
+    "Opening balance": "$1,310.00",
+    "Payment received": "-$1,310.00",
+    "Amount to pay": "$1,486.75",
+    "Payment deadline": null
+  },
+  "truth_boxes": {
+    "Supplier": [
+      1,
+      0.05335,
+      0.05573,
+      0.32465,
+      0.07396
+    ],
+    "Customer number": [
+      1,
+      0.39056,
+      0.15657,
+      0.46739,
+      0.16666
+    ],
+    "Billing period": [
+      1,
+      0.30452,
+      0.26203,
+      0.47011,
+      0.27608
+    ],
+    "Opening balance": [
+      1,
+      0.83887,
+      0.15079,
+      0.92705,
+      0.1633
+    ],
+    "Payment received": [
+      1,
+      0.83251,
+      0.18613,
+      0.92794,
+      0.19873
+    ],
+    "Amount to pay": [
+      1,
+      0.83267,
+      0.25682,
+      0.92972,
+      0.26944
+    ],
+    "Payment deadline": null
+  },
+  "layout": "test-columns",
+  "damage": "strong"
+}

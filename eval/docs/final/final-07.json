@@ -1,0 +1,153 @@
+{
+  "fields": [
+    {
+      "name": "Company",
+      "description": "Name of the company or organization that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Customer name",
+      "description": "The person or the company that the document is for",
+      "kind": "text"
+    },
+    {
+      "name": "Invoice ID",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Date of issue",
+      "description": "The date of the document itself",
+      "kind": "date"
+    },
+    {
+      "name": "Pay by",
+      "description": "The last date for the payment",
+      "kind": "date"
+    },
+    {
+      "name": "Sum before tax",
+      "description": "The sum of the lines before discount, shipping and tax",
+      "kind": "money"
+    },
+    {
+      "name": "VAT",
+      "description": "The amount of value added tax",
+      "kind": "money"
+    },
+    {
+      "name": "Total",
+      "description": "The final total of the document, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "IBAN",
+      "description": "Bank account of the company",
+      "kind": "text"
+    },
+    {
+      "name": "Phone number",
+      "description": "Phone number of the company",
+      "kind": "text"
+    },
+    {
+      "name": "VAT registration number",
+      "description": "The VAT number of the company that issued the document",
+      "kind": "text"
+    }
+  ],
+  "truth": {
+    "Company": "Nadia Ferreira Fotografia",
+    "Customer name": "Clube de Vela Marisol",
+    "Invoice ID": "NF#2028-14",
+    "Date of issue": "16 March 2028",
+    "Pay by": "30 March 2028",
+    "Sum before tax": "833,50 €",
+    "VAT": "191,71 €",
+    "Total": "1.025,21 €",
+    "IBAN": "PT00 0000 4821 7730 115",
+    "Phone number": "+351 000 555 019",
+    "VAT registration number": "PT 000 318 442"
+  },
+  "truth_boxes": {
+    "Company": [
+      1,
+      0.08065,
+      0.061,
+      0.37097,
+      0.07811
+    ],
+    "Customer name": [
+      1,
+      0.08065,
+      0.28905,
+      0.26129,
+      0.30103
+    ],
+    "Invoice ID": [
+      1,
+      0.81613,
+      0.06328,
+      0.91935,
+      0.07526
+    ],
+    "Date of issue": [
+      1,
+      0.13837,
+      0.20867,
+      0.27224,
+      0.22007
+    ],
+    "Pay by": [
+      1,
+      0.34359,
+      0.20867,
+      0.47907,
+      0.22007
+    ],
+    "Sum before tax": [
+      1,
+      0.84274,
+      0.58438,
+      0.91935,
+      0.59635
+    ],
+    "VAT": [
+      1,
+      0.84758,
+      0.60946,
+      0.91935,
+      0.62144
+    ],
+    "Total": [
+      1,
+      0.08065,
+      0.15906,
+      0.38306,
+      0.19327
+    ],
+    "IBAN": [
+      1,
+      0.42506,
+      0.87286,
+      0.59603,
+      0.88141
+    ],
+    "Phone number": [
+      1,
+      0.12316,
+      0.874,
+      0.24252,
+      0.88141
+    ],
+    "VAT registration number": [
+      1,
+      0.70835,
+      0.87286,
+      0.80916,
+      0.88084
+    ]
+  },
+  "layout": "final-big",
+  "damage": "clean"
+}

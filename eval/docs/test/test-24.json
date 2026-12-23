@@ -1,0 +1,101 @@
+{
+  "fields": [
+    {
+      "name": "Supplier",
+      "description": "Name of the company that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Document number",
+      "description": "The number of this invoice, bill, receipt, order or credit note",
+      "kind": "text"
+    },
+    {
+      "name": "Issue date",
+      "description": "The date of the document",
+      "kind": "date"
+    },
+    {
+      "name": "Order reference",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Net amount",
+      "description": "The sum before tax",
+      "kind": "money"
+    },
+    {
+      "name": "Tax amount",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Credit total",
+      "description": "The final credit amount, tax included",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Supplier": "Pinecrest Paper Mill",
+    "Document number": "88-1405",
+    "Issue date": "December 3, 2027",
+    "Order reference": "CP-6120",
+    "Net amount": "(2,436.00)",
+    "Tax amount": "(133.98)",
+    "Credit total": "(2,569.98)"
+  },
+  "truth_boxes": {
+    "Supplier": [
+      1,
+      0.179,
+      0.13901,
+      0.38164,
+      0.15394
+    ],
+    "Document number": [
+      1,
+      0.82856,
+      0.06761,
+      0.90378,
+      0.08082
+    ],
+    "Issue date": [
+      1,
+      0.78233,
+      0.27718,
+      0.93174,
+      0.29106
+    ],
+    "Order reference": [
+      1,
+      0.86198,
+      0.31195,
+      0.9323,
+      0.3217
+    ],
+    "Net amount": [
+      1,
+      0.84546,
+      0.37979,
+      0.93358,
+      0.39312
+    ],
+    "Tax amount": [
+      1,
+      0.86543,
+      0.414,
+      0.93419,
+      0.42658
+    ],
+    "Credit total": [
+      1,
+      0.8483,
+      0.4482,
+      0.93481,
+      0.46152
+    ]
+  },
+  "layout": "test-credit",
+  "damage": "strong"
+}

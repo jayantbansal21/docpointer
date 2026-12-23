@@ -1,0 +1,154 @@
+{
+  "fields": [
+    {
+      "name": "Company",
+      "description": "Name of the company or organization that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Customer name",
+      "description": "The person or the company that the document is for",
+      "kind": "text"
+    },
+    {
+      "name": "Customer ID",
+      "description": "The customer, account, policy or member number",
+      "kind": "text"
+    },
+    {
+      "name": "Invoice ID",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Date of issue",
+      "description": "The date of the document itself",
+      "kind": "date"
+    },
+    {
+      "name": "Pay by",
+      "description": "The last date for the payment",
+      "kind": "date"
+    },
+    {
+      "name": "Period covered",
+      "description": "The first day and the last day, as printed",
+      "kind": "text"
+    },
+    {
+      "name": "State tax",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "City tax",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Total",
+      "description": "The final total of the document, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "Discount",
+      "description": "The amount of the discount",
+      "kind": "money"
+    },
+    {
+      "name": "Already paid",
+      "description": "The amount that the customer paid before",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Company": "Prairie Lantern Broadband Cooperative, Inc.",
+    "Customer name": "Stockton Grain Elevator",
+    "Customer ID": "PLB 88120",
+    "Invoice ID": "88120-0328",
+    "Date of issue": "Mar 1, 2028",
+    "Pay by": "Mar 21, 2028",
+    "Period covered": "Mar 1 – Mar 31, 2028",
+    "State tax": "$7.68",
+    "City tax": "$1.92",
+    "Total": "$137.60",
+    "Discount": null,
+    "Already paid": null
+  },
+  "truth_boxes": {
+    "Company": [
+      1,
+      0.47912,
+      0.06253,
+      0.92609,
+      0.08023
+    ],
+    "Customer name": [
+      1,
+      0.0844,
+      0.24649,
+      0.25227,
+      0.25691
+    ],
+    "Customer ID": [
+      1,
+      0.27181,
+      0.12307,
+      0.34775,
+      0.13221
+    ],
+    "Invoice ID": [
+      1,
+      0.27211,
+      0.10369,
+      0.35772,
+      0.1129
+    ],
+    "Date of issue": [
+      1,
+      0.27149,
+      0.14246,
+      0.35712,
+      0.15338
+    ],
+    "Pay by": [
+      1,
+      0.27119,
+      0.16184,
+      0.36569,
+      0.17283
+    ],
+    "Period covered": [
+      1,
+      0.27089,
+      0.18122,
+      0.42507,
+      0.19267
+    ],
+    "State tax": [
+      1,
+      0.87579,
+      0.54282,
+      0.91871,
+      0.55512
+    ],
+    "City tax": [
+      1,
+      0.8738,
+      0.56675,
+      0.91834,
+      0.57906
+    ],
+    "Total": [
+      1,
+      0.8444,
+      0.59104,
+      0.91796,
+      0.60301
+    ],
+    "Discount": null,
+    "Already paid": null
+  },
+  "layout": "final-sub",
+  "damage": "light"
+}

@@ -1,0 +1,108 @@
+{
+  "fields": [
+    {
+      "name": "Supplier",
+      "description": "Name of the company that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Supplier street",
+      "description": "Street and number of the supplier",
+      "kind": "text"
+    },
+    {
+      "name": "Document number",
+      "description": "The number of this invoice, bill, receipt, order or credit note",
+      "kind": "text"
+    },
+    {
+      "name": "Issue date",
+      "description": "The date of the document",
+      "kind": "date"
+    },
+    {
+      "name": "Delivery date",
+      "description": "The day on which the goods arrive",
+      "kind": "date"
+    },
+    {
+      "name": "Tax amount",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Deposit",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Amount to pay",
+      "description": "The final amount that the customer must pay",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Supplier": "Tidewater Roofing",
+    "Supplier street": "118 Beacon Avenue",
+    "Document number": "AX-7719-C",
+    "Issue date": "10/04/2027",
+    "Delivery date": null,
+    "Tax amount": "$373.72",
+    "Deposit": "$1,500.00",
+    "Amount to pay": "$5,925.12"
+  },
+  "truth_boxes": {
+    "Supplier": [
+      1,
+      0.09073,
+      0.1487,
+      0.29912,
+      0.16559
+    ],
+    "Supplier street": [
+      1,
+      0.09028,
+      0.17151,
+      0.25903,
+      0.18276
+    ],
+    "Document number": [
+      1,
+      0.10985,
+      0.07824,
+      0.20765,
+      0.08859
+    ],
+    "Issue date": [
+      1,
+      0.06975,
+      0.27902,
+      0.17648,
+      0.29176
+    ],
+    "Delivery date": null,
+    "Tax amount": [
+      1,
+      0.29698,
+      0.54191,
+      0.37793,
+      0.55547
+    ],
+    "Deposit": [
+      1,
+      0.51467,
+      0.54467,
+      0.61498,
+      0.55904
+    ],
+    "Amount to pay": [
+      1,
+      0.73239,
+      0.54685,
+      0.84319,
+      0.56136
+    ]
+  },
+  "layout": "test-strip",
+  "damage": "strong"
+}

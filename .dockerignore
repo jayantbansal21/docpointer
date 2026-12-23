@@ -1,0 +1,8 @@
+# Only the files that the image needs. A new secret file stays out by default.
+*
+!requirements.lock
+!migrations
+!samples
+!src
+**/__pycache__
+**/.DS_Store

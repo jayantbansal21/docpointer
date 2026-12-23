@@ -1,0 +1,115 @@
+{
+  "fields": [
+    {
+      "name": "Company",
+      "description": "Name of the company or organization that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Customer ID",
+      "description": "The customer, account, policy or member number",
+      "kind": "text"
+    },
+    {
+      "name": "Date of issue",
+      "description": "The date of the document itself",
+      "kind": "date"
+    },
+    {
+      "name": "Pay by",
+      "description": "The last date for the payment",
+      "kind": "date"
+    },
+    {
+      "name": "Period covered",
+      "description": "The first day and the last day, as printed",
+      "kind": "text"
+    },
+    {
+      "name": "Total",
+      "description": "The final total of the document, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "Late fee",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "State tax",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Quantity used",
+      "description": "The total quantity used in the period",
+      "kind": "number"
+    }
+  ],
+  "truth": {
+    "Company": "Town of Millbrook Falls Water Department",
+    "Customer ID": "0117-22408-03",
+    "Date of issue": "02/04/2028",
+    "Pay by": "02/25/2028",
+    "Period covered": "01/01/2028 - 01/31/2028",
+    "Total": "$86.62",
+    "Late fee": null,
+    "State tax": null,
+    "Quantity used": "4,380"
+  },
+  "truth_boxes": {
+    "Company": [
+      1,
+      0.06452,
+      0.0553,
+      0.59435,
+      0.07184
+    ],
+    "Customer ID": [
+      1,
+      0.80806,
+      0.13968,
+      0.93548,
+      0.14823
+    ],
+    "Date of issue": [
+      1,
+      0.83629,
+      0.16078,
+      0.93548,
+      0.17218
+    ],
+    "Pay by": [
+      1,
+      0.8371,
+      0.2041,
+      0.93548,
+      0.21551
+    ],
+    "Period covered": [
+      1,
+      0.73065,
+      0.18244,
+      0.93548,
+      0.19384
+    ],
+    "Total": [
+      1,
+      0.8629,
+      0.48689,
+      0.93548,
+      0.49829
+    ],
+    "Late fee": null,
+    "State tax": null,
+    "Quantity used": [
+      1,
+      0.8879,
+      0.22634,
+      0.93548,
+      0.23717
+    ]
+  },
+  "layout": "final-remit",
+  "damage": "clean"
+}

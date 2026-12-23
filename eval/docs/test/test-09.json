@@ -1,0 +1,95 @@
+{
+  "fields": [
+    {
+      "name": "Supplier",
+      "description": "Name of the company that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Customer number",
+      "description": "The number of the customer or the account",
+      "kind": "text"
+    },
+    {
+      "name": "Issue date",
+      "description": "The date of the document",
+      "kind": "date"
+    },
+    {
+      "name": "Opening balance",
+      "description": "The balance before this period",
+      "kind": "money"
+    },
+    {
+      "name": "Payment received",
+      "description": "What the customer paid before this document",
+      "kind": "money"
+    },
+    {
+      "name": "Amount to pay",
+      "description": "The final amount that the customer must pay",
+      "kind": "money"
+    },
+    {
+      "name": "Deposit",
+      "description": "",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Supplier": "Red Kiln Studio Rental",
+    "Customer number": "RK/3318",
+    "Issue date": "31/08/2027",
+    "Opening balance": "(45.00)",
+    "Payment received": "(530.00)",
+    "Amount to pay": "(45.00)",
+    "Deposit": null
+  },
+  "truth_boxes": {
+    "Supplier": [
+      1,
+      0.05775,
+      0.05533,
+      0.34343,
+      0.07176
+    ],
+    "Customer number": [
+      1,
+      0.40687,
+      0.15699,
+      0.47071,
+      0.16603
+    ],
+    "Issue date": [
+      1,
+      0.38295,
+      0.22768,
+      0.47179,
+      0.23691
+    ],
+    "Opening balance": [
+      1,
+      0.8762,
+      0.15349,
+      0.9304,
+      0.16473
+    ],
+    "Payment received": [
+      1,
+      0.86841,
+      0.22418,
+      0.93147,
+      0.23549
+    ],
+    "Amount to pay": [
+      1,
+      0.87378,
+      0.25896,
+      0.93201,
+      0.2708
+    ],
+    "Deposit": null
+  },
+  "layout": "test-columns",
+  "damage": "light"
+}

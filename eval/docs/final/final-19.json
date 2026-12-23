@@ -1,0 +1,128 @@
+{
+  "fields": [
+    {
+      "name": "Company",
+      "description": "Name of the company or organization that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Customer name",
+      "description": "The person or the company that the document is for",
+      "kind": "text"
+    },
+    {
+      "name": "Customer ID",
+      "description": "The customer, account, policy or member number",
+      "kind": "text"
+    },
+    {
+      "name": "Date of issue",
+      "description": "The date of the document itself",
+      "kind": "date"
+    },
+    {
+      "name": "Pay by",
+      "description": "The last date for the payment",
+      "kind": "date"
+    },
+    {
+      "name": "Period covered",
+      "description": "The first day and the last day, as printed",
+      "kind": "text"
+    },
+    {
+      "name": "State tax",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Total",
+      "description": "The final total of the document, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "Discount",
+      "description": "The amount of the discount",
+      "kind": "money"
+    },
+    {
+      "name": "IBAN",
+      "description": "Bank account of the company",
+      "kind": "text"
+    }
+  ],
+  "truth": {
+    "Company": "Fairhaven Mutual Home Insurance Association",
+    "Customer name": "Marguerite Osei-Bonsu",
+    "Customer ID": "HO-4482-1937*02",
+    "Date of issue": "02/21/2028",
+    "Pay by": "03/31/2028",
+    "Period covered": "04/01/2028 - 03/31/2029",
+    "State tax": "$24.03",
+    "Total": "$1,463.03",
+    "Discount": null,
+    "IBAN": null
+  },
+  "truth_boxes": {
+    "Company": [
+      1,
+      0.05961,
+      0.05672,
+      0.55004,
+      0.07085
+    ],
+    "Customer name": [
+      1,
+      0.07254,
+      0.20593,
+      0.27268,
+      0.22015
+    ],
+    "Customer ID": [
+      1,
+      0.50801,
+      0.20375,
+      0.66537,
+      0.21488
+    ],
+    "Date of issue": [
+      1,
+      0.50862,
+      0.25939,
+      0.60471,
+      0.27132
+    ],
+    "Pay by": [
+      1,
+      0.51045,
+      0.42358,
+      0.60654,
+      0.43552
+    ],
+    "Period covered": [
+      1,
+      0.07315,
+      0.26119,
+      0.28134,
+      0.27374
+    ],
+    "State tax": [
+      1,
+      0.50983,
+      0.36849,
+      0.56721,
+      0.37964
+    ],
+    "Total": [
+      1,
+      0.07497,
+      0.42547,
+      0.16301,
+      0.4385
+    ],
+    "Discount": null,
+    "IBAN": null
+  },
+  "layout": "final-form",
+  "damage": "light"
+}

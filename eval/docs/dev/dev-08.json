@@ -1,0 +1,82 @@
+{
+  "fields": [
+    {
+      "name": "Vendor name",
+      "description": "The company that sent the document",
+      "kind": "text"
+    },
+    {
+      "name": "Purchase date",
+      "description": "",
+      "kind": "date"
+    },
+    {
+      "name": "Subtotal",
+      "description": "The sum before tax",
+      "kind": "money"
+    },
+    {
+      "name": "Tax",
+      "description": "The tax amount",
+      "kind": "money"
+    },
+    {
+      "name": "Total due",
+      "description": "The full amount to pay",
+      "kind": "money"
+    },
+    {
+      "name": "Due date",
+      "description": "The last day for the payment",
+      "kind": "date"
+    }
+  ],
+  "truth": {
+    "Vendor name": "Marlow's Hardware",
+    "Purchase date": "05/02/2027",
+    "Subtotal": "42.00",
+    "Tax": "3.36",
+    "Total due": "$45.36",
+    "Due date": null
+  },
+  "truth_boxes": {
+    "Vendor name": [
+      1,
+      0.23823,
+      0.0862,
+      0.75362,
+      0.12442
+    ],
+    "Purchase date": [
+      1,
+      0.17422,
+      0.30287,
+      0.34946,
+      0.32469
+    ],
+    "Subtotal": [
+      1,
+      0.82647,
+      0.61611,
+      0.9184,
+      0.63861
+    ],
+    "Tax": [
+      1,
+      0.84711,
+      0.66774,
+      0.91905,
+      0.69007
+    ],
+    "Total due": [
+      1,
+      0.21849,
+      0.7239,
+      0.37227,
+      0.76185
+    ],
+    "Due date": null
+  },
+  "layout": "dev-till",
+  "damage": "light"
+}

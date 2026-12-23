@@ -1,0 +1,121 @@
+{
+  "fields": [
+    {
+      "name": "Company",
+      "description": "Name of the company or organization that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Customer name",
+      "description": "The person or the company that the document is for",
+      "kind": "text"
+    },
+    {
+      "name": "Customer ID",
+      "description": "The customer, account, policy or member number",
+      "kind": "text"
+    },
+    {
+      "name": "Date of issue",
+      "description": "The date of the document itself",
+      "kind": "date"
+    },
+    {
+      "name": "Pay by",
+      "description": "The last date for the payment",
+      "kind": "date"
+    },
+    {
+      "name": "Period covered",
+      "description": "The first day and the last day, as printed",
+      "kind": "text"
+    },
+    {
+      "name": "Discount",
+      "description": "The amount of the discount",
+      "kind": "money"
+    },
+    {
+      "name": "Total",
+      "description": "The final total of the document, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "Customer PO",
+      "description": "The purchase order number of the customer",
+      "kind": "text"
+    }
+  ],
+  "truth": {
+    "Company": "Institute of Timber & Joinery Engineers",
+    "Customer name": "Dr Saoirse Whitlock",
+    "Customer ID": "M/20817",
+    "Date of issue": "20 March 2028",
+    "Pay by": "30 April 2028",
+    "Period covered": "1 May 2028 - 30 April 2029",
+    "Discount": "-£15.00",
+    "Total": "£213.00",
+    "Customer PO": null
+  },
+  "truth_boxes": {
+    "Company": [
+      1,
+      0.07302,
+      0.05104,
+      0.52654,
+      0.07262
+    ],
+    "Customer name": [
+      1,
+      0.08148,
+      0.19937,
+      0.25831,
+      0.21309
+    ],
+    "Customer ID": [
+      1,
+      0.51686,
+      0.20311,
+      0.60264,
+      0.21934
+    ],
+    "Date of issue": [
+      1,
+      0.07931,
+      0.30882,
+      0.22066,
+      0.32219
+    ],
+    "Pay by": [
+      1,
+      0.5147,
+      0.31313,
+      0.64159,
+      0.3292
+    ],
+    "Period covered": [
+      1,
+      0.08034,
+      0.2541,
+      0.33625,
+      0.27145
+    ],
+    "Discount": [
+      1,
+      0.07715,
+      0.41885,
+      0.14591,
+      0.43092
+    ],
+    "Total": [
+      1,
+      0.51259,
+      0.42315,
+      0.59667,
+      0.43538
+    ],
+    "Customer PO": null
+  },
+  "layout": "final-form",
+  "damage": "strong"
+}

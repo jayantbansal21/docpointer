@@ -1,0 +1,114 @@
+{
+  "fields": [
+    {
+      "name": "Supplier",
+      "description": "Name of the company that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Document number",
+      "description": "The number of this invoice, bill, receipt, order or credit note",
+      "kind": "text"
+    },
+    {
+      "name": "Customer number",
+      "description": "The number of the customer or the account",
+      "kind": "text"
+    },
+    {
+      "name": "Issue date",
+      "description": "The date of the document",
+      "kind": "date"
+    },
+    {
+      "name": "Payment deadline",
+      "description": "The last day to pay",
+      "kind": "date"
+    },
+    {
+      "name": "Net amount",
+      "description": "The sum before tax",
+      "kind": "money"
+    },
+    {
+      "name": "Tax amount",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Amount to pay",
+      "description": "The final amount that the customer must pay",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Supplier": "Olivar de Montesol S.L.",
+    "Document number": "F27/0340",
+    "Customer number": "10582",
+    "Issue date": "12.07.2027",
+    "Payment deadline": "11.08.2027",
+    "Net amount": "3.633,60 €",
+    "Tax amount": "363,36 €",
+    "Amount to pay": "3.996,96 €"
+  },
+  "truth_boxes": {
+    "Supplier": [
+      1,
+      0.63514,
+      0.04755,
+      0.91615,
+      0.06715
+    ],
+    "Document number": [
+      1,
+      0.10097,
+      0.35255,
+      0.17461,
+      0.36376
+    ],
+    "Customer number": [
+      1,
+      0.31061,
+      0.35014,
+      0.36006,
+      0.36104
+    ],
+    "Issue date": [
+      1,
+      0.52027,
+      0.34748,
+      0.60921,
+      0.35832
+    ],
+    "Payment deadline": [
+      1,
+      0.72991,
+      0.34475,
+      0.81885,
+      0.3556
+    ],
+    "Net amount": [
+      1,
+      0.84468,
+      0.54005,
+      0.92883,
+      0.55254
+    ],
+    "Tax amount": [
+      1,
+      0.85984,
+      0.56513,
+      0.92948,
+      0.57744
+    ],
+    "Amount to pay": [
+      1,
+      0.83871,
+      0.58964,
+      0.93095,
+      0.60337
+    ]
+  },
+  "layout": "test-euro",
+  "damage": "strong"
+}

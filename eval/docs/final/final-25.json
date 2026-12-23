@@ -1,0 +1,147 @@
+{
+  "fields": [
+    {
+      "name": "Company",
+      "description": "Name of the company or organization that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Customer name",
+      "description": "The person or the company that the document is for",
+      "kind": "text"
+    },
+    {
+      "name": "Order number",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Date of issue",
+      "description": "The date of the document itself",
+      "kind": "date"
+    },
+    {
+      "name": "Delivery date",
+      "description": "",
+      "kind": "date"
+    },
+    {
+      "name": "Sum before tax",
+      "description": "The sum of the lines before discount, shipping and tax",
+      "kind": "money"
+    },
+    {
+      "name": "Discount",
+      "description": "The amount of the discount",
+      "kind": "money"
+    },
+    {
+      "name": "Shipping cost",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "VAT",
+      "description": "The amount of value added tax",
+      "kind": "money"
+    },
+    {
+      "name": "Total",
+      "description": "The final total of the document, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "Pay by",
+      "description": "The last date for the payment",
+      "kind": "date"
+    }
+  ],
+  "truth": {
+    "Company": "Castleford Catering Equipment Ltd",
+    "Customer name": "Priory School Kitchens",
+    "Order number": "SO:118-204",
+    "Date of issue": "02 Mar 2028",
+    "Delivery date": "23 Mar 2028",
+    "Sum before tax": "£1,442.20",
+    "Discount": "-£108.17",
+    "Shipping cost": "£65.00",
+    "VAT": "£279.81",
+    "Total": "£1,678.84",
+    "Pay by": null
+  },
+  "truth_boxes": {
+    "Company": [
+      1,
+      0.04387,
+      0.18051,
+      0.21442,
+      0.19849
+    ],
+    "Customer name": [
+      1,
+      0.36314,
+      0.17767,
+      0.4761,
+      0.19502
+    ],
+    "Order number": [
+      1,
+      0.61172,
+      0.07398,
+      0.66709,
+      0.08748
+    ],
+    "Date of issue": [
+      1,
+      0.7514,
+      0.07244,
+      0.80962,
+      0.08597
+    ],
+    "Delivery date": [
+      1,
+      0.89393,
+      0.07089,
+      0.95215,
+      0.08442
+    ],
+    "Sum before tax": [
+      1,
+      0.27388,
+      0.54148,
+      0.31957,
+      0.55729
+    ],
+    "Discount": [
+      1,
+      0.27919,
+      0.57373,
+      0.31973,
+      0.58707
+    ],
+    "Shipping cost": [
+      1,
+      0.28848,
+      0.60599,
+      0.31991,
+      0.61923
+    ],
+    "VAT": [
+      1,
+      0.28296,
+      0.63825,
+      0.32008,
+      0.65155
+    ],
+    "Total": [
+      1,
+      0.27458,
+      0.6705,
+      0.32028,
+      0.68713
+    ],
+    "Pay by": null
+  },
+  "layout": "final-wide",
+  "damage": "light"
+}

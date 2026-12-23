@@ -1,0 +1,82 @@
+{
+  "fields": [
+    {
+      "name": "Supplier",
+      "description": "Name of the company that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Issue date",
+      "description": "The date of the document",
+      "kind": "date"
+    },
+    {
+      "name": "Payment received",
+      "description": "What the customer paid before this document",
+      "kind": "money"
+    },
+    {
+      "name": "Amount to pay",
+      "description": "The final amount that the customer must pay",
+      "kind": "money"
+    },
+    {
+      "name": "Contact person",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Tax amount",
+      "description": "",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Supplier": "Abernathy & Lund, Attorneys",
+    "Issue date": "November 22, 2027",
+    "Payment received": "-$1,200.00",
+    "Amount to pay": "$1,920.00",
+    "Contact person": "Theodora Lund",
+    "Tax amount": null
+  },
+  "truth_boxes": {
+    "Supplier": [
+      1,
+      0.26317,
+      0.05419,
+      0.74817,
+      0.08211
+    ],
+    "Issue date": [
+      1,
+      0.73459,
+      0.15158,
+      0.89281,
+      0.16409
+    ],
+    "Payment received": [
+      1,
+      0.80646,
+      0.48904,
+      0.88726,
+      0.50101
+    ],
+    "Amount to pay": [
+      1,
+      0.81255,
+      0.51417,
+      0.88772,
+      0.52667
+    ],
+    "Contact person": [
+      1,
+      0.11039,
+      0.66717,
+      0.23875,
+      0.67833
+    ],
+    "Tax amount": null
+  },
+  "layout": "test-letter",
+  "damage": "light"
+}

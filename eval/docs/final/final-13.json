@@ -1,0 +1,147 @@
+{
+  "fields": [
+    {
+      "name": "Company",
+      "description": "Name of the company or organization that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Customer name",
+      "description": "The person or the company that the document is for",
+      "kind": "text"
+    },
+    {
+      "name": "Invoice ID",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Date of issue",
+      "description": "The date of the document itself",
+      "kind": "date"
+    },
+    {
+      "name": "Arrival date",
+      "description": "",
+      "kind": "date"
+    },
+    {
+      "name": "Departure date",
+      "description": "",
+      "kind": "date"
+    },
+    {
+      "name": "VAT",
+      "description": "The amount of value added tax",
+      "kind": "money"
+    },
+    {
+      "name": "Total",
+      "description": "The final total of the document, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "Already paid",
+      "description": "The amount that the customer paid before",
+      "kind": "money"
+    },
+    {
+      "name": "Balance to pay",
+      "description": "What the customer must still pay",
+      "kind": "money"
+    },
+    {
+      "name": "Phone number",
+      "description": "Phone number of the company",
+      "kind": "text"
+    }
+  ],
+  "truth": {
+    "Company": "Hotel Miravento",
+    "Customer name": "Oluwaseun Lindqvist",
+    "Invoice ID": "MV-6031",
+    "Date of issue": "7 April 2028",
+    "Arrival date": "4 April 2028",
+    "Departure date": "7 April 2028",
+    "VAT": "€ 46,77",
+    "Total": "€ 514,50",
+    "Already paid": "€ 150,00",
+    "Balance to pay": "€ 364,50",
+    "Phone number": null
+  },
+  "truth_boxes": {
+    "Company": [
+      1,
+      0.39355,
+      0.0553,
+      0.60645,
+      0.06899
+    ],
+    "Customer name": [
+      1,
+      0.08065,
+      0.13854,
+      0.27581,
+      0.15165
+    ],
+    "Invoice ID": [
+      1,
+      0.85403,
+      0.14025,
+      0.91935,
+      0.14823
+    ],
+    "Date of issue": [
+      1,
+      0.83387,
+      0.16135,
+      0.91935,
+      0.17275
+    ],
+    "Arrival date": [
+      1,
+      0.83387,
+      0.18301,
+      0.91935,
+      0.19441
+    ],
+    "Departure date": [
+      1,
+      0.83387,
+      0.20468,
+      0.91935,
+      0.21608
+    ],
+    "VAT": [
+      1,
+      0.86532,
+      0.51824,
+      0.91935,
+      0.52851
+    ],
+    "Total": [
+      1,
+      0.85161,
+      0.49259,
+      0.91935,
+      0.50399
+    ],
+    "Already paid": [
+      1,
+      0.85645,
+      0.54333,
+      0.91935,
+      0.55359
+    ],
+    "Balance to pay": [
+      1,
+      0.85161,
+      0.56784,
+      0.91935,
+      0.57925
+    ],
+    "Phone number": null
+  },
+  "layout": "final-folio",
+  "damage": "clean"
+}

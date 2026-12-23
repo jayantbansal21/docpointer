@@ -1,0 +1,108 @@
+{
+  "fields": [
+    {
+      "name": "Supplier",
+      "description": "Name of the company that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Customer number",
+      "description": "The number of the customer or the account",
+      "kind": "text"
+    },
+    {
+      "name": "Issue date",
+      "description": "The date of the document",
+      "kind": "date"
+    },
+    {
+      "name": "Billing period",
+      "description": "The first and the last day of the service",
+      "kind": "text"
+    },
+    {
+      "name": "Payment deadline",
+      "description": "The last day to pay",
+      "kind": "date"
+    },
+    {
+      "name": "Tax amount",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Amount to pay",
+      "description": "The final amount that the customer must pay",
+      "kind": "money"
+    },
+    {
+      "name": "Payment received",
+      "description": "What the customer paid before this document",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Supplier": "Stonebridge Internet",
+    "Customer number": "SB-20-5514",
+    "Issue date": "1 March 2027",
+    "Billing period": "1 March 2027 - 28 February 2028",
+    "Payment deadline": "31 March 2027",
+    "Tax amount": "CHF 80.88",
+    "Amount to pay": "CHF 1,079.40",
+    "Payment received": null
+  },
+  "truth_boxes": {
+    "Supplier": [
+      1,
+      0.07258,
+      0.05701,
+      0.42177,
+      0.07925
+    ],
+    "Customer number": [
+      1,
+      0.63306,
+      0.19213,
+      0.72903,
+      0.20353
+    ],
+    "Issue date": [
+      1,
+      0.81613,
+      0.30844,
+      0.92339,
+      0.32041
+    ],
+    "Billing period": [
+      1,
+      0.65968,
+      0.33352,
+      0.92339,
+      0.34607
+    ],
+    "Payment deadline": [
+      1,
+      0.63306,
+      0.13683,
+      0.75565,
+      0.1488
+    ],
+    "Tax amount": [
+      1,
+      0.83548,
+      0.4618,
+      0.92339,
+      0.47092
+    ],
+    "Amount to pay": [
+      1,
+      0.63306,
+      0.07982,
+      0.80161,
+      0.09521
+    ],
+    "Payment received": null
+  },
+  "layout": "test-phone",
+  "damage": "clean"
+}

@@ -1,0 +1,108 @@
+{
+  "fields": [
+    {
+      "name": "Vendor name",
+      "description": "The company that sent the document",
+      "kind": "text"
+    },
+    {
+      "name": "Account number",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Service period",
+      "description": "The first and the last day of the service",
+      "kind": "text"
+    },
+    {
+      "name": "Due date",
+      "description": "The last day for the payment",
+      "kind": "date"
+    },
+    {
+      "name": "Previous balance",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Total due",
+      "description": "The full amount to pay",
+      "kind": "money"
+    },
+    {
+      "name": "Tip",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Usage",
+      "description": "The quantity used in this period",
+      "kind": "number"
+    }
+  ],
+  "truth": {
+    "Vendor name": "Hartwell Gas Company",
+    "Account number": "80-22715",
+    "Service period": "12/01/2026 - 12/31/2026",
+    "Due date": "01/29/2027",
+    "Previous balance": "$143.18",
+    "Total due": "$143.18",
+    "Tip": null,
+    "Usage": "97"
+  },
+  "truth_boxes": {
+    "Vendor name": [
+      1,
+      0.07396,
+      0.03361,
+      0.41712,
+      0.05835
+    ],
+    "Account number": [
+      1,
+      0.78221,
+      0.11642,
+      0.84772,
+      0.12624
+    ],
+    "Service period": [
+      1,
+      0.78134,
+      0.15804,
+      0.95005,
+      0.16838
+    ],
+    "Due date": [
+      1,
+      0.08831,
+      0.27609,
+      0.20955,
+      0.29106
+    ],
+    "Previous balance": [
+      1,
+      0.87708,
+      0.39283,
+      0.93781,
+      0.40488
+    ],
+    "Total due": [
+      1,
+      0.68499,
+      0.28131,
+      0.77161,
+      0.29819
+    ],
+    "Tip": null,
+    "Usage": [
+      1,
+      0.38667,
+      0.27984,
+      0.41355,
+      0.29267
+    ]
+  },
+  "layout": "dev-band",
+  "damage": "strong"
+}

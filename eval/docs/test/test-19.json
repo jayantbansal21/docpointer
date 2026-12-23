@@ -1,0 +1,127 @@
+{
+  "fields": [
+    {
+      "name": "Supplier",
+      "description": "Name of the company that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Customer number",
+      "description": "The number of the customer or the account",
+      "kind": "text"
+    },
+    {
+      "name": "Issue date",
+      "description": "The date of the document",
+      "kind": "date"
+    },
+    {
+      "name": "Payment deadline",
+      "description": "The last day to pay",
+      "kind": "date"
+    },
+    {
+      "name": "Opening balance",
+      "description": "The balance before this period",
+      "kind": "money"
+    },
+    {
+      "name": "Payment received",
+      "description": "What the customer paid before this document",
+      "kind": "money"
+    },
+    {
+      "name": "Tax amount",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Amount to pay",
+      "description": "The final amount that the customer must pay",
+      "kind": "money"
+    },
+    {
+      "name": "Consumption",
+      "description": "The quantity used in this period",
+      "kind": "number"
+    }
+  ],
+  "truth": {
+    "Supplier": "Pebble Mobile",
+    "Customer number": "555-0163-88",
+    "Issue date": "Sep 30, 2027",
+    "Payment deadline": "Oct 21, 2027",
+    "Opening balance": "$74.63",
+    "Payment received": "-$74.63",
+    "Tax amount": "$5.63",
+    "Amount to pay": "$74.63",
+    "Consumption": "18.4"
+  },
+  "truth_boxes": {
+    "Supplier": [
+      1,
+      0.07896,
+      0.05328,
+      0.33163,
+      0.07284
+    ],
+    "Customer number": [
+      1,
+      0.63751,
+      0.19257,
+      0.76104,
+      0.20318
+    ],
+    "Issue date": [
+      1,
+      0.80589,
+      0.31128,
+      0.92621,
+      0.32358
+    ],
+    "Payment deadline": [
+      1,
+      0.6383,
+      0.13784,
+      0.76024,
+      0.15072
+    ],
+    "Opening balance": [
+      1,
+      0.86277,
+      0.33622,
+      0.92585,
+      0.34866
+    ],
+    "Payment received": [
+      1,
+      0.85433,
+      0.36124,
+      0.92547,
+      0.37375
+    ],
+    "Tax amount": [
+      1,
+      0.8714,
+      0.51417,
+      0.92319,
+      0.52653
+    ],
+    "Amount to pay": [
+      1,
+      0.6391,
+      0.07969,
+      0.73369,
+      0.09636
+    ],
+    "Consumption": [
+      1,
+      0.88348,
+      0.46466,
+      0.92393,
+      0.47408
+    ]
+  },
+  "layout": "test-phone",
+  "damage": "light"
+}

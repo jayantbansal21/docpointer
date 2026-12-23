@@ -1,0 +1,134 @@
+{
+  "fields": [
+    {
+      "name": "Company",
+      "description": "Name of the company or organization that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Customer name",
+      "description": "The person or the company that the document is for",
+      "kind": "text"
+    },
+    {
+      "name": "Credit note number",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Original invoice",
+      "description": "The number of the invoice that this credit corrects",
+      "kind": "text"
+    },
+    {
+      "name": "Date of issue",
+      "description": "The date of the document itself",
+      "kind": "date"
+    },
+    {
+      "name": "Sum before tax",
+      "description": "The sum of the lines before discount, shipping and tax",
+      "kind": "money"
+    },
+    {
+      "name": "VAT",
+      "description": "The amount of value added tax",
+      "kind": "money"
+    },
+    {
+      "name": "Credited amount",
+      "description": "The total that the customer gets back, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "Contact person",
+      "description": "The person at the company who handles the document",
+      "kind": "text"
+    },
+    {
+      "name": "Pay by",
+      "description": "The last date for the payment",
+      "kind": "date"
+    }
+  ],
+  "truth": {
+    "Company": "Larkspur Garden Furniture",
+    "Customer name": "Penhale Tea Rooms",
+    "Credit note number": "LG-CN/0052",
+    "Original invoice": "LG-28114",
+    "Date of issue": "8 March 2028",
+    "Sum before tax": "-£285.00",
+    "VAT": "-£57.00",
+    "Credited amount": "-£342.00",
+    "Contact person": "Cordelia Baptiste",
+    "Pay by": null
+  },
+  "truth_boxes": {
+    "Company": [
+      1,
+      0.33694,
+      0.12076,
+      0.54771,
+      0.13604
+    ],
+    "Customer name": [
+      1,
+      0.33753,
+      0.1443,
+      0.49099,
+      0.15599
+    ],
+    "Credit note number": [
+      1,
+      0.33811,
+      0.16726,
+      0.43599,
+      0.1805
+    ],
+    "Original invoice": [
+      1,
+      0.33933,
+      0.21427,
+      0.41617,
+      0.22439
+    ],
+    "Date of issue": [
+      1,
+      0.33872,
+      0.19052,
+      0.4446,
+      0.20159
+    ],
+    "Sum before tax": [
+      1,
+      0.65402,
+      0.40472,
+      0.72363,
+      0.41588
+    ],
+    "VAT": [
+      1,
+      0.66596,
+      0.4298,
+      0.72428,
+      0.44081
+    ],
+    "Credited amount": [
+      1,
+      0.65213,
+      0.45602,
+      0.72494,
+      0.46608
+    ],
+    "Contact person": [
+      1,
+      0.10771,
+      0.61112,
+      0.2435,
+      0.62542
+    ],
+    "Pay by": null
+  },
+  "layout": "final-memo",
+  "damage": "strong"
+}

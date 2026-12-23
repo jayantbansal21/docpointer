@@ -1,0 +1,121 @@
+{
+  "fields": [
+    {
+      "name": "Company",
+      "description": "Name of the company or organization that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Customer name",
+      "description": "The person or the company that the document is for",
+      "kind": "text"
+    },
+    {
+      "name": "Credit note number",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Original invoice",
+      "description": "The number of the invoice that this credit corrects",
+      "kind": "text"
+    },
+    {
+      "name": "Date of issue",
+      "description": "The date of the document itself",
+      "kind": "date"
+    },
+    {
+      "name": "VAT",
+      "description": "The amount of value added tax",
+      "kind": "money"
+    },
+    {
+      "name": "Credited amount",
+      "description": "The total that the customer gets back, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "IBAN",
+      "description": "Bank account of the company",
+      "kind": "text"
+    },
+    {
+      "name": "Contact person",
+      "description": "The person at the company who handles the document",
+      "kind": "text"
+    }
+  ],
+  "truth": {
+    "Company": "Stichting Kamermuziek Oosterpoort",
+    "Customer name": "Liesbeth Vandermolen",
+    "Credit note number": "CR.2028.0019",
+    "Original invoice": "F.2027.1140",
+    "Date of issue": "17-02-2028",
+    "VAT": "(€ 12,96)",
+    "Credited amount": "(€ 156,96)",
+    "IBAN": null,
+    "Contact person": "Joost Hemelrijk"
+  },
+  "truth_boxes": {
+    "Company": [
+      1,
+      0.34677,
+      0.12258,
+      0.60968,
+      0.13398
+    ],
+    "Customer name": [
+      1,
+      0.34677,
+      0.14538,
+      0.50968,
+      0.15393
+    ],
+    "Credit note number": [
+      1,
+      0.34677,
+      0.16876,
+      0.45242,
+      0.17788
+    ],
+    "Original invoice": [
+      1,
+      0.34677,
+      0.21437,
+      0.43387,
+      0.22349
+    ],
+    "Date of issue": [
+      1,
+      0.34677,
+      0.19156,
+      0.42903,
+      0.20068
+    ],
+    "VAT": [
+      1,
+      0.66452,
+      0.45496,
+      0.72581,
+      0.46636
+    ],
+    "Credited amount": [
+      1,
+      0.64597,
+      0.48005,
+      0.72581,
+      0.49145
+    ],
+    "IBAN": null,
+    "Contact person": [
+      1,
+      0.10242,
+      0.62942,
+      0.21613,
+      0.64082
+    ]
+  },
+  "layout": "final-memo",
+  "damage": "clean"
+}

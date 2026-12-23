@@ -1,0 +1,95 @@
+{
+  "fields": [
+    {
+      "name": "Vendor name",
+      "description": "The company that sent the document",
+      "kind": "text"
+    },
+    {
+      "name": "Invoice number",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Due date",
+      "description": "The last day for the payment",
+      "kind": "date"
+    },
+    {
+      "name": "Amount paid",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Tax",
+      "description": "The tax amount",
+      "kind": "money"
+    },
+    {
+      "name": "Total due",
+      "description": "The full amount to pay",
+      "kind": "money"
+    },
+    {
+      "name": "Discount",
+      "description": "",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Vendor name": "Pemberwick & Shaw Joinery",
+    "Invoice number": "2027/0093",
+    "Due date": "13 April 2027",
+    "Amount paid": "-£500.00",
+    "Tax": "£1,003.00",
+    "Total due": "£5,518.00",
+    "Discount": null
+  },
+  "truth_boxes": {
+    "Vendor name": [
+      1,
+      0.06722,
+      0.06016,
+      0.4497,
+      0.0813
+    ],
+    "Invoice number": [
+      1,
+      0.84678,
+      0.10288,
+      0.92269,
+      0.11189
+    ],
+    "Due date": [
+      1,
+      0.8247,
+      0.14393,
+      0.92323,
+      0.15593
+    ],
+    "Amount paid": [
+      1,
+      0.86167,
+      0.52989,
+      0.92792,
+      0.53998
+    ],
+    "Tax": [
+      1,
+      0.85303,
+      0.48257,
+      0.92736,
+      0.49442
+    ],
+    "Total due": [
+      1,
+      0.85391,
+      0.5544,
+      0.92824,
+      0.56626
+    ],
+    "Discount": null
+  },
+  "layout": "dev-classic",
+  "damage": "light"
+}

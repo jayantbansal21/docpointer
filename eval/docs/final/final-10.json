@@ -1,0 +1,166 @@
+{
+  "fields": [
+    {
+      "name": "Company",
+      "description": "Name of the company or organization that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Customer name",
+      "description": "The person or the company that the document is for",
+      "kind": "text"
+    },
+    {
+      "name": "Invoice ID",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Date of issue",
+      "description": "The date of the document itself",
+      "kind": "date"
+    },
+    {
+      "name": "Pay by",
+      "description": "The last date for the payment",
+      "kind": "date"
+    },
+    {
+      "name": "Pickup date",
+      "description": "",
+      "kind": "date"
+    },
+    {
+      "name": "Delivery date",
+      "description": "",
+      "kind": "date"
+    },
+    {
+      "name": "Weight in kg",
+      "description": "The total weight",
+      "kind": "number"
+    },
+    {
+      "name": "Sum before tax",
+      "description": "The sum of the lines before discount, shipping and tax",
+      "kind": "money"
+    },
+    {
+      "name": "VAT",
+      "description": "The amount of value added tax",
+      "kind": "money"
+    },
+    {
+      "name": "Total",
+      "description": "The final total of the document, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "Customer PO",
+      "description": "The purchase order number of the customer",
+      "kind": "text"
+    }
+  ],
+  "truth": {
+    "Company": "TransRaetia Cargo & Logistics AG",
+    "Customer name": "Holzbau Prader GmbH",
+    "Invoice ID": "TRC 28.0207",
+    "Date of issue": "14.02.2028",
+    "Pay by": "15.03.2028",
+    "Pickup date": "08.02.2028",
+    "Delivery date": "10.02.2028",
+    "Weight in kg": "1,264",
+    "Sum before tax": "CHF 917.66",
+    "VAT": "CHF 12.56",
+    "Total": "CHF 930.22",
+    "Customer PO": "PO-0088/28"
+  },
+  "truth_boxes": {
+    "Company": [
+      1,
+      0.06855,
+      0.0496,
+      0.36935,
+      0.06499
+    ],
+    "Customer name": [
+      1,
+      0.13644,
+      0.20011,
+      0.27676,
+      0.20867
+    ],
+    "Invoice ID": [
+      1,
+      0.17121,
+      0.12828,
+      0.25347,
+      0.13683
+    ],
+    "Date of issue": [
+      1,
+      0.15115,
+      0.15222,
+      0.2205,
+      0.16078
+    ],
+    "Pay by": [
+      1,
+      0.15809,
+      0.17617,
+      0.22744,
+      0.18472
+    ],
+    "Pickup date": [
+      1,
+      0.58173,
+      0.15222,
+      0.65108,
+      0.16078
+    ],
+    "Delivery date": [
+      1,
+      0.5825,
+      0.17617,
+      0.65185,
+      0.18472
+    ],
+    "Weight in kg": [
+      1,
+      0.63265,
+      0.20011,
+      0.66733,
+      0.21038
+    ],
+    "Sum before tax": [
+      1,
+      0.85323,
+      0.41562,
+      0.93145,
+      0.42474
+    ],
+    "VAT": [
+      1,
+      0.86129,
+      0.43957,
+      0.93145,
+      0.44869
+    ],
+    "Total": [
+      1,
+      0.85323,
+      0.46351,
+      0.93145,
+      0.47263
+    ],
+    "Customer PO": [
+      1,
+      0.1406,
+      0.22406,
+      0.2156,
+      0.23261
+    ]
+  },
+  "layout": "final-freight",
+  "damage": "clean"
+}

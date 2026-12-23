@@ -1,0 +1,179 @@
+{
+  "fields": [
+    {
+      "name": "Company",
+      "description": "Name of the company or organization that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Customer name",
+      "description": "The person or the company that the document is for",
+      "kind": "text"
+    },
+    {
+      "name": "Invoice ID",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Date of issue",
+      "description": "The date of the document itself",
+      "kind": "date"
+    },
+    {
+      "name": "Pickup date",
+      "description": "",
+      "kind": "date"
+    },
+    {
+      "name": "Delivery date",
+      "description": "",
+      "kind": "date"
+    },
+    {
+      "name": "Contact person",
+      "description": "The person at the company who handles the document",
+      "kind": "text"
+    },
+    {
+      "name": "Sum before tax",
+      "description": "The sum of the lines before discount, shipping and tax",
+      "kind": "money"
+    },
+    {
+      "name": "State tax",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "City tax",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Total",
+      "description": "The final total of the document, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "Already paid",
+      "description": "The amount that the customer paid before",
+      "kind": "money"
+    },
+    {
+      "name": "Balance to pay",
+      "description": "What the customer must still pay",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Company": "Harrow & Finch Moving Company, Inc.",
+    "Customer name": "Winifred Asante",
+    "Invoice ID": "HF_28_0561",
+    "Date of issue": "03/13/2028",
+    "Pickup date": "03/09/2028",
+    "Delivery date": "03/10/2028",
+    "Contact person": "Desmond Pike",
+    "Sum before tax": "$1,833.90",
+    "State tax": "$102.70",
+    "City tax": "$44.01",
+    "Total": "$1,980.61",
+    "Already paid": "-$400.00",
+    "Balance to pay": "$1,580.61"
+  },
+  "truth_boxes": {
+    "Company": [
+      1,
+      0.07382,
+      0.04701,
+      0.50947,
+      0.06503
+    ],
+    "Customer name": [
+      1,
+      0.15491,
+      0.17294,
+      0.27277,
+      0.18334
+    ],
+    "Invoice ID": [
+      1,
+      0.13781,
+      0.12551,
+      0.23229,
+      0.13691
+    ],
+    "Date of issue": [
+      1,
+      0.19529,
+      0.14923,
+      0.28252,
+      0.16116
+    ],
+    "Pickup date": [
+      1,
+      0.60984,
+      0.12779,
+      0.69707,
+      0.13972
+    ],
+    "Delivery date": [
+      1,
+      0.62505,
+      0.15183,
+      0.71228,
+      0.16375
+    ],
+    "Contact person": [
+      1,
+      0.17045,
+      0.19698,
+      0.27621,
+      0.2073
+    ],
+    "Sum before tax": [
+      1,
+      0.85438,
+      0.39324,
+      0.93275,
+      0.40569
+    ],
+    "State tax": [
+      1,
+      0.86942,
+      0.41728,
+      0.93246,
+      0.42963
+    ],
+    "City tax": [
+      1,
+      0.878,
+      0.44128,
+      0.93217,
+      0.45357
+    ],
+    "Total": [
+      1,
+      0.84142,
+      0.46557,
+      0.93188,
+      0.47752
+    ],
+    "Already paid": [
+      1,
+      0.86129,
+      0.48907,
+      0.93159,
+      0.50146
+    ],
+    "Balance to pay": [
+      1,
+      0.84084,
+      0.51346,
+      0.9313,
+      0.52541
+    ]
+  },
+  "layout": "final-freight",
+  "damage": "light"
+}

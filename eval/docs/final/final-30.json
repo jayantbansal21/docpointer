@@ -1,0 +1,147 @@
+{
+  "fields": [
+    {
+      "name": "Company",
+      "description": "Name of the company or organization that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Customer name",
+      "description": "The person or the company that the document is for",
+      "kind": "text"
+    },
+    {
+      "name": "Invoice ID",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Date of issue",
+      "description": "The date of the document itself",
+      "kind": "date"
+    },
+    {
+      "name": "Pay by",
+      "description": "The last date for the payment",
+      "kind": "date"
+    },
+    {
+      "name": "Period covered",
+      "description": "The first day and the last day, as printed",
+      "kind": "text"
+    },
+    {
+      "name": "Sum before tax",
+      "description": "The sum of the lines before discount, shipping and tax",
+      "kind": "money"
+    },
+    {
+      "name": "Discount",
+      "description": "The amount of the discount",
+      "kind": "money"
+    },
+    {
+      "name": "VAT",
+      "description": "The amount of value added tax",
+      "kind": "money"
+    },
+    {
+      "name": "Total",
+      "description": "The final total of the document, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "Tip",
+      "description": "",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Company": "Granitvaggen Klatterhall AB",
+    "Customer name": "Norrsken Byggteknik",
+    "Invoice ID": "GK 28-1/207",
+    "Date of issue": "2028-01-25",
+    "Pay by": "2028-02-24",
+    "Period covered": "2028-02-01 - 2028-02-29",
+    "Sum before tax": "4 365,00 SEK",
+    "Discount": "-436,50 SEK",
+    "VAT": "982,13 SEK",
+    "Total": "4 910,63 SEK",
+    "Tip": null
+  },
+  "truth_boxes": {
+    "Company": [
+      1,
+      0.59731,
+      0.05614,
+      0.90576,
+      0.07587
+    ],
+    "Customer name": [
+      1,
+      0.07213,
+      0.23407,
+      0.22571,
+      0.24906
+    ],
+    "Invoice ID": [
+      1,
+      0.25354,
+      0.10599,
+      0.35474,
+      0.1207
+    ],
+    "Date of issue": [
+      1,
+      0.25422,
+      0.12732,
+      0.33995,
+      0.13723
+    ],
+    "Pay by": [
+      1,
+      0.2548,
+      0.14555,
+      0.34138,
+      0.15661
+    ],
+    "Period covered": [
+      1,
+      0.25545,
+      0.16448,
+      0.4412,
+      0.17713
+    ],
+    "Sum before tax": [
+      1,
+      0.80232,
+      0.44201,
+      0.91803,
+      0.45696
+    ],
+    "Discount": [
+      1,
+      0.81679,
+      0.46594,
+      0.9196,
+      0.48068
+    ],
+    "VAT": [
+      1,
+      0.82404,
+      0.49102,
+      0.92036,
+      0.50452
+    ],
+    "Total": [
+      1,
+      0.79578,
+      0.51496,
+      0.92111,
+      0.52835
+    ],
+    "Tip": null
+  },
+  "layout": "final-sub",
+  "damage": "strong"
+}

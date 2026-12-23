@@ -1,0 +1,88 @@
+{
+  "fields": [
+    {
+      "name": "Vendor name",
+      "description": "The company that sent the document",
+      "kind": "text"
+    },
+    {
+      "name": "Order number",
+      "description": "The purchase order number",
+      "kind": "text"
+    },
+    {
+      "name": "Delivery date",
+      "description": "",
+      "kind": "date"
+    },
+    {
+      "name": "Contact person",
+      "description": "The buyer or the person to contact",
+      "kind": "text"
+    },
+    {
+      "name": "Subtotal",
+      "description": "The sum before tax",
+      "kind": "money"
+    },
+    {
+      "name": "Total due",
+      "description": "The full amount to pay",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Vendor name": "Atelier Vaumont",
+    "Order number": "VA-0415",
+    "Delivery date": "02/04/2027",
+    "Contact person": "Lucette Brassard",
+    "Subtotal": "2 148,00 EUR",
+    "Total due": "2 148,00 EUR"
+  },
+  "truth_boxes": {
+    "Vendor name": [
+      1,
+      0.74502,
+      0.05398,
+      0.94917,
+      0.06553
+    ],
+    "Order number": [
+      1,
+      0.07335,
+      0.17404,
+      0.15167,
+      0.18251
+    ],
+    "Delivery date": [
+      1,
+      0.66524,
+      0.17663,
+      0.77666,
+      0.18759
+    ],
+    "Contact person": [
+      1,
+      0.07263,
+      0.23105,
+      0.25095,
+      0.24015
+    ],
+    "Subtotal": [
+      1,
+      0.8169,
+      0.43016,
+      0.94524,
+      0.44066
+    ],
+    "Total due": [
+      1,
+      0.81599,
+      0.50199,
+      0.94434,
+      0.51306
+    ]
+  },
+  "layout": "dev-grid",
+  "damage": "light"
+}

@@ -1,0 +1,115 @@
+{
+  "fields": [
+    {
+      "name": "Company",
+      "description": "Name of the company or organization that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Customer name",
+      "description": "The person or the company that the document is for",
+      "kind": "text"
+    },
+    {
+      "name": "Invoice ID",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Date of issue",
+      "description": "The date of the document itself",
+      "kind": "date"
+    },
+    {
+      "name": "Pay by",
+      "description": "The last date for the payment",
+      "kind": "date"
+    },
+    {
+      "name": "Weight in kg",
+      "description": "The total weight",
+      "kind": "number"
+    },
+    {
+      "name": "Total",
+      "description": "The final total of the document, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "VAT",
+      "description": "The amount of value added tax",
+      "kind": "money"
+    },
+    {
+      "name": "Discount",
+      "description": "The amount of the discount",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Company": "Polarrute Shipping ApS",
+    "Customer name": "Nordlys Interiors ehf.",
+    "Invoice ID": "PS-40772",
+    "Date of issue": "28.02.2028",
+    "Pay by": "20.03.2028",
+    "Weight in kg": "9.870",
+    "Total": "DKK 19.355,50",
+    "VAT": null,
+    "Discount": null
+  },
+  "truth_boxes": {
+    "Company": [
+      1,
+      0.08037,
+      0.0433,
+      0.34848,
+      0.0623
+    ],
+    "Customer name": [
+      1,
+      0.13367,
+      0.19456,
+      0.30813,
+      0.2083
+    ],
+    "Invoice ID": [
+      1,
+      0.17831,
+      0.12388,
+      0.25998,
+      0.13353
+    ],
+    "Date of issue": [
+      1,
+      0.12629,
+      0.14713,
+      0.22327,
+      0.15698
+    ],
+    "Pay by": [
+      1,
+      0.1616,
+      0.17155,
+      0.25858,
+      0.18141
+    ],
+    "Weight in kg": [
+      1,
+      0.68126,
+      0.17856,
+      0.72987,
+      0.18776
+    ],
+    "Total": [
+      1,
+      0.79922,
+      0.3706,
+      0.93497,
+      0.38326
+    ],
+    "VAT": null,
+    "Discount": null
+  },
+  "layout": "final-freight",
+  "damage": "strong"
+}

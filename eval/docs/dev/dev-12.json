@@ -1,0 +1,95 @@
+{
+  "fields": [
+    {
+      "name": "Vendor name",
+      "description": "The company that sent the document",
+      "kind": "text"
+    },
+    {
+      "name": "Order number",
+      "description": "The purchase order number",
+      "kind": "text"
+    },
+    {
+      "name": "Delivery date",
+      "description": "",
+      "kind": "date"
+    },
+    {
+      "name": "Contact person",
+      "description": "The buyer or the person to contact",
+      "kind": "text"
+    },
+    {
+      "name": "Tax",
+      "description": "The tax amount",
+      "kind": "money"
+    },
+    {
+      "name": "Total due",
+      "description": "The full amount to pay",
+      "kind": "money"
+    },
+    {
+      "name": "Discount",
+      "description": "",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Vendor name": "Bluestem Catering Co.",
+    "Order number": "BC-3071",
+    "Delivery date": "Aug 11, 2027",
+    "Contact person": "Tobias Renner",
+    "Tax": "$172.32",
+    "Total due": "$2,259.57",
+    "Discount": null
+  },
+  "truth_boxes": {
+    "Vendor name": [
+      1,
+      0.71206,
+      0.05361,
+      0.95599,
+      0.0724
+    ],
+    "Order number": [
+      1,
+      0.07823,
+      0.16909,
+      0.15268,
+      0.17982
+    ],
+    "Delivery date": [
+      1,
+      0.66916,
+      0.1779,
+      0.78076,
+      0.19142
+    ],
+    "Contact person": [
+      1,
+      0.07664,
+      0.22609,
+      0.19543,
+      0.23744
+    ],
+    "Tax": [
+      1,
+      0.87928,
+      0.48248,
+      0.9441,
+      0.49478
+    ],
+    "Total due": [
+      1,
+      0.8634,
+      0.53016,
+      0.94276,
+      0.5438
+    ],
+    "Discount": null
+  },
+  "layout": "dev-grid",
+  "damage": "strong"
+}

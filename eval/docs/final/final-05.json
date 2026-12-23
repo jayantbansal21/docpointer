@@ -1,0 +1,127 @@
+{
+  "fields": [
+    {
+      "name": "Company",
+      "description": "Name of the company or organization that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Customer ID",
+      "description": "The customer, account, policy or member number",
+      "kind": "text"
+    },
+    {
+      "name": "Date of issue",
+      "description": "The date of the document itself",
+      "kind": "date"
+    },
+    {
+      "name": "Pay by",
+      "description": "The last date for the payment",
+      "kind": "date"
+    },
+    {
+      "name": "Period covered",
+      "description": "The first day and the last day, as printed",
+      "kind": "text"
+    },
+    {
+      "name": "Total",
+      "description": "The final total of the document, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "State tax",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "City tax",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Late fee",
+      "description": "",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Company": "Cedarline Natural Gas Cooperative",
+    "Customer ID": "CNG.5520.71",
+    "Date of issue": "March 6, 2028",
+    "Pay by": "March 27, 2028",
+    "Period covered": "Feb 3 - Mar 2, 2028",
+    "Total": "$183.17",
+    "State tax": "$5.00",
+    "City tax": "$2.50",
+    "Late fee": "$2.42"
+  },
+  "truth_boxes": {
+    "Company": [
+      1,
+      0.05936,
+      0.0547,
+      0.5039,
+      0.07438
+    ],
+    "Customer ID": [
+      1,
+      0.82,
+      0.13717,
+      0.93139,
+      0.14636
+    ],
+    "Date of issue": [
+      1,
+      0.81218,
+      0.15826,
+      0.93166,
+      0.16978
+    ],
+    "Pay by": [
+      1,
+      0.80139,
+      0.20159,
+      0.93216,
+      0.21318
+    ],
+    "Period covered": [
+      1,
+      0.76566,
+      0.17992,
+      0.93191,
+      0.19172
+    ],
+    "Total": [
+      1,
+      0.85416,
+      0.50945,
+      0.93575,
+      0.52246
+    ],
+    "State tax": [
+      1,
+      0.88398,
+      0.43818,
+      0.9349,
+      0.44874
+    ],
+    "City tax": [
+      1,
+      0.88428,
+      0.46441,
+      0.9352,
+      0.47496
+    ],
+    "Late fee": [
+      1,
+      0.88306,
+      0.35951,
+      0.93399,
+      0.37006
+    ]
+  },
+  "layout": "final-remit",
+  "damage": "light"
+}

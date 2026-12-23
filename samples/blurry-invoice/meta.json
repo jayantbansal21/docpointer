@@ -1,0 +1,51 @@
+{
+  "id": "blurry-invoice",
+  "title": "Blurry invoice",
+  "note": "A tilted, soft scan. It has no purchase order number.",
+  "fields": [
+    {
+      "name": "Vendor name",
+      "description": "The company that sent the document",
+      "kind": "text"
+    },
+    {
+      "name": "Invoice number",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Invoice date",
+      "description": "",
+      "kind": "date"
+    },
+    {
+      "name": "Due date",
+      "description": "The last day for the payment",
+      "kind": "date"
+    },
+    {
+      "name": "Tax",
+      "description": "The tax amount",
+      "kind": "money"
+    },
+    {
+      "name": "Total due",
+      "description": "The final amount to pay",
+      "kind": "money"
+    },
+    {
+      "name": "Purchase order number",
+      "description": "",
+      "kind": "text"
+    }
+  ],
+  "truth": {
+    "Vendor name": "Thornbury Plumbing & Heating",
+    "Invoice number": "TPH 4826",
+    "Invoice date": "14 March 2027",
+    "Due date": "28 March 2027",
+    "Tax": "£96.90",
+    "Total due": "£581.40",
+    "Purchase order number": null
+  }
+}

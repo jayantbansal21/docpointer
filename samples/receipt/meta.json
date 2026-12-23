@@ -1,0 +1,39 @@
+{
+  "id": "receipt",
+  "title": "Till receipt",
+  "note": "A narrow receipt. It has no tip line.",
+  "fields": [
+    {
+      "name": "Vendor name",
+      "description": "The company that sent the document",
+      "kind": "text"
+    },
+    {
+      "name": "Purchase date",
+      "description": "",
+      "kind": "date"
+    },
+    {
+      "name": "Tax",
+      "description": "The tax amount",
+      "kind": "money"
+    },
+    {
+      "name": "Total due",
+      "description": "The final amount to pay",
+      "kind": "money"
+    },
+    {
+      "name": "Tip",
+      "description": "The tip that the customer gave",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Vendor name": "MARIGOLD MARKET",
+    "Purchase date": "08/21/2027",
+    "Tax": "0.65",
+    "Total due": "$52.54",
+    "Tip": null
+  }
+}

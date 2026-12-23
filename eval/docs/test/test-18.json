@@ -1,0 +1,69 @@
+{
+  "fields": [
+    {
+      "name": "Supplier",
+      "description": "Name of the company that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Document number",
+      "description": "The number of this invoice, bill, receipt, order or credit note",
+      "kind": "text"
+    },
+    {
+      "name": "Tax amount",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Amount to pay",
+      "description": "The final amount that the customer must pay",
+      "kind": "money"
+    },
+    {
+      "name": "Payment deadline",
+      "description": "The last day to pay",
+      "kind": "date"
+    }
+  ],
+  "truth": {
+    "Supplier": "Parkhaus Nordtor",
+    "Document number": "P-660142",
+    "Tax amount": "2,68",
+    "Amount to pay": "16,80 EUR",
+    "Payment deadline": null
+  },
+  "truth_boxes": {
+    "Supplier": [
+      1,
+      0.07306,
+      0.09621,
+      0.55535,
+      0.13288
+    ],
+    "Document number": [
+      1,
+      0.22272,
+      0.31569,
+      0.39426,
+      0.34122
+    ],
+    "Tax amount": [
+      1,
+      0.39296,
+      0.73094,
+      0.4788,
+      0.76111
+    ],
+    "Amount to pay": [
+      1,
+      0.27371,
+      0.64922,
+      0.53639,
+      0.69002
+    ],
+    "Payment deadline": null
+  },
+  "layout": "test-slip",
+  "damage": "light"
+}

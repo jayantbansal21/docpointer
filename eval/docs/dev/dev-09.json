@@ -1,0 +1,88 @@
+{
+  "fields": [
+    {
+      "name": "Vendor name",
+      "description": "The company that sent the document",
+      "kind": "text"
+    },
+    {
+      "name": "Invoice number",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Purchase date",
+      "description": "",
+      "kind": "date"
+    },
+    {
+      "name": "Tax",
+      "description": "The tax amount",
+      "kind": "money"
+    },
+    {
+      "name": "Total due",
+      "description": "The full amount to pay",
+      "kind": "money"
+    },
+    {
+      "name": "Amount paid",
+      "description": "",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Vendor name": "Cafe Solstrand",
+    "Invoice number": "5526",
+    "Purchase date": "21 June 2027",
+    "Tax": "6.20",
+    "Total due": "68.20",
+    "Amount paid": "80.00"
+  },
+  "truth_boxes": {
+    "Vendor name": [
+      1,
+      0.3115,
+      0.07747,
+      0.71402,
+      0.1163
+    ],
+    "Invoice number": [
+      1,
+      0.20772,
+      0.19614,
+      0.28658,
+      0.21603
+    ],
+    "Purchase date": [
+      1,
+      0.17353,
+      0.23405,
+      0.38573,
+      0.25736
+    ],
+    "Tax": [
+      1,
+      0.84092,
+      0.62101,
+      0.91315,
+      0.64203
+    ],
+    "Total due": [
+      1,
+      0.78591,
+      0.66975,
+      0.91169,
+      0.69909
+    ],
+    "Amount paid": [
+      1,
+      0.81784,
+      0.72488,
+      0.91007,
+      0.74623
+    ]
+  },
+  "layout": "dev-till",
+  "damage": "strong"
+}

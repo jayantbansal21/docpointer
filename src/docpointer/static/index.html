@@ -1,0 +1,1058 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Empty: the API is on the same origin. A URL: the API is on another origin. -->
+<meta name="docpointer-api" content="">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="A document extraction demo. The AI points to words on the page, and a second read checks each value.">
+<title>Docpointer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231d3fb0'/%3E%3Cpath d='M3 5h10M3 11h5' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root {
+  --desk: #e6eaea; --sheet: #f8f9f8; --ink: #14202c; --soft: #46535f; --line: #b9c2c5; --edge: #75828b;
+  --pen: #1d3fb0; --pen-ink: #ffffff; --pen-wash: #dbe3f8;
+  --warn: #7a4600; --warn-wash: #fbe8c4; --bad: #9c1f2b; --good: #17603c;
+  --sans: "Avenir Next", Avenir, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, "Roboto Mono", monospace;
+  --viewer-h: calc(100vh - 2rem);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --desk: #11181e; --sheet: #1a232b; --ink: #e8edef; --soft: #aab6bd; --line: #3a4751; --edge: #7e8d97;
+    --pen: #9db6ff; --pen-ink: #101a33; --pen-wash: #26345c;
+    --warn: #f3c069; --warn-wash: #42310f; --bad: #ff9f9f; --good: #83d3a6;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--desk); color: var(--ink); font: 1rem/1.5 var(--sans); font-variant-numeric: tabular-nums; }
+.wrap { max-width: 76rem; margin: 0 auto; padding: 0 1.5rem; }
+h1, h2, h3, p, ol, ul, dl, dd, fieldset, legend { margin: 0; padding: 0; border: 0; }
+ol, ul { list-style: none; }
+h1 { font-size: clamp(1.6rem, 3.6vw, 2.6rem); line-height: 1.12; font-weight: 600; letter-spacing: -.022em; text-wrap: balance; }
+h2 { font-size: 1.5rem; line-height: 1.2; font-weight: 600; letter-spacing: -.012em; }
+h3 { font-size: 1rem; line-height: 1.35; font-weight: 600; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .55; }
+#panel:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; }
+a { color: var(--pen); text-underline-offset: .2em; }
+.soft { color: var(--soft); }
+.small { font-size: .875rem; }
+.mono { font-family: var(--mono); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+header { padding: 1.5rem 0 1.25rem; }
+.brand { font-weight: 600; margin-bottom: 1rem; }
+header .lead { max-width: 62rem; text-wrap: pretty; margin-top: .6rem; font-size: 1.0625rem; color: var(--soft); }
+
+.btn { min-height: 2.75rem; padding: .5rem 1rem; border: 1px solid var(--edge); border-radius: 3px; background: transparent; font-weight: 500; }
+.btn:hover:not(:disabled) { border-color: var(--ink); }
+.btn.main { background: var(--pen); border-color: var(--pen); color: var(--pen-ink); font-weight: 600; }
+.btn.main:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); color: var(--desk); }
+.link { border: 0; background: none; padding: .35rem 0; color: var(--pen); text-decoration: underline; text-underline-offset: .2em; }
+
+.samples { display: flex; flex-wrap: wrap; gap: .5rem; }
+.samples .btn[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--desk); }
+.choose { display: flex; flex-wrap: wrap; gap: .6rem 1.25rem; align-items: center; }
+#note { color: var(--soft); flex: 1 1 18rem; min-height: 1.5em; }
+#note strong { color: var(--ink); font-weight: 600; }
+
+.steps { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 1rem; border-bottom: 1px solid var(--line); }
+.steps button { display: block; width: 100%; height: 100%; padding: .6rem .5rem .6rem 0; text-align: left; background: none; border: 0; border-bottom: 4px solid transparent; margin-bottom: -1px; color: var(--soft); }
+.steps button:hover { color: var(--ink); }
+.steps button[aria-current=step] { border-bottom-color: var(--pen); color: var(--ink); }
+.steps b { display: block; font-weight: 600; font-size: 1.0625rem; }
+.steps i { font-style: normal; }
+.steps span { font-size: .875rem; }
+.stepline { display: flex; gap: 1rem; justify-content: space-between; align-items: flex-start; padding: .7rem 0 1rem; }
+.stepline p { max-width: 60rem; }
+.stepline .link { flex: none; padding: 0; }
+
+.bench { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 2rem; align-items: start; }
+.viewer { position: sticky; top: 1rem; max-height: var(--viewer-h); overflow: auto; border: 1px solid var(--line); background: var(--line); }
+.page { position: relative; margin: 0 auto; background: #fff; overflow: hidden; }
+.page + .page { margin-top: 8px; }
+.page img { display: block; width: 100%; height: 100%; }
+.page svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.empty { padding: 3rem 1.5rem; background: var(--sheet); text-align: center; }
+.empty .btn { margin-top: 1rem; }
+
+/* The page image is always white, so the marks on it do not follow the colour scheme. */
+.words rect { fill: rgba(29,63,176,.07); stroke: #1d3fb0; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.words { clip-path: inset(0 0 100% 0); }
+.veil { opacity: 0; transition: opacity .35s; }
+.veil path { fill: #fff; fill-opacity: .74; }
+[data-step=words] .words { clip-path: inset(0); transition: clip-path .9s linear; }
+[data-step=words] .words rect { pointer-events: all; }
+[data-step=words] .words rect:hover, .words rect.on { fill: rgba(29,63,176,.32); }
+[data-step=choice] .words { clip-path: inset(0); }
+[data-step=choice] .words rect { display: none; }
+[data-step=choice] .words rect.sel { display: inline; stroke-width: 2; }
+[data-step=choice] .words rect.lit { fill: rgba(29,63,176,.3); }
+[data-step=choice] .veil { opacity: 1; }
+.chip { position: absolute; display: none; transform: translate(calc(-100% - 1px), -50%); padding: 0 .25em; background: #1d3fb0; color: #fff; font: 600 .6875rem/1.35 var(--mono); white-space: nowrap; pointer-events: none; }
+[data-step=choice] .chip { display: block; }
+.chip.up { transform: translateY(-100%); }
+.box { position: absolute; display: none; margin: -3px; padding: 3px; background: none; border: 0; border-radius: 0; box-sizing: content-box; }
+[data-step=choice] .box { display: block; }
+.marks .box { display: block; outline: 2px solid #1d3fb0; outline-offset: 0; background: rgba(29,63,176,.07); }
+.marks .box.check { outline-color: #a35c00; background: rgba(214,137,16,.16); }
+.marks .box.on { outline-width: 4px; background: rgba(29,63,176,.2); }
+.marks .box.check.on { background: rgba(214,137,16,.32); }
+/* The step "Second read" shows only a difference between the reads. Other checks belong to the result. */
+[data-step=second] .box.check:not(.differ) { outline-color: #1d3fb0; background: rgba(29,63,176,.07); }
+[data-step=second] .box.check.on:not(.differ) { background: rgba(29,63,176,.2); }
+.box:focus-visible { outline: 4px solid #14202c !important; }
+
+.origin { display: flex; flex-wrap: wrap; gap: .15rem .75rem; align-items: baseline; padding-bottom: .75rem; border-bottom: 1px solid var(--line); }
+.tag { font-weight: 600; padding: 0 .45rem; border: 1px solid currentColor; border-radius: 2px; }
+.tag.live { background: var(--pen); color: var(--pen-ink); border-color: var(--pen); }
+.panel h2 { margin: 1rem 0 .25rem; font-size: 1.25rem; }
+.panel h3 { margin: 1.25rem 0 .35rem; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: .3rem 1.25rem; margin-top: .9rem; }
+.facts dt { color: var(--soft); }
+.facts dd { font-weight: 500; }
+
+.rows > li { padding: .75rem .6rem; margin: 0 -.6rem; border-bottom: 1px solid var(--line); cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1rem 1rem; }
+.rows > li.on { background: var(--pen-wash); }
+.rows .name { border: 0; background: none; padding: 0; text-align: left; color: var(--soft); font-size: .9375rem; overflow-wrap: anywhere; }
+.rows li.on .name { color: var(--ink); }
+.rows .state { text-align: right; font-size: .875rem; white-space: nowrap; }
+.state .ok { color: var(--good); font-weight: 600; }
+.state .check { color: var(--warn); background: var(--warn-wash); font-weight: 600; padding: .05rem .4rem; border-radius: 2px; }
+.state .not_found { color: var(--bad); font-weight: 600; }
+.rows .value { font-size: 1.125rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.rows .value.none { font-weight: 400; color: var(--soft); }
+.ref { font: 600 .6875rem/1 var(--mono); color: var(--pen); vertical-align: super; margin-left: .3em; white-space: nowrap; }
+.cut { position: relative; display: block; overflow: hidden; background: #fff; border: 1px solid var(--edge); justify-self: end; align-self: center; max-width: 100%; }
+.cut img { position: absolute; max-width: none; display: block; }
+.why { grid-column: 1 / -1; font-size: .9375rem; color: var(--ink); padding-top: .2rem; }
+
+.pairs { margin-top: .75rem; }
+.pairs li { display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem minmax(0, 1fr); gap: 0 .75rem; padding: .5rem .6rem; margin: 0 -.6rem; border-bottom: 1px solid var(--line); cursor: pointer; align-items: baseline; }
+.pairs li.on { background: var(--pen-wash); }
+.pairs li.head { cursor: default; font-size: .875rem; color: var(--soft); align-items: end; }
+.pairs button { grid-column: 1 / -1; border: 0; background: none; padding: 0; text-align: left; font-size: .875rem; color: var(--soft); overflow-wrap: anywhere; }
+.pairs li.on button { color: var(--ink); }
+.pairs .v { font-weight: 600; overflow-wrap: anywhere; }
+.v.none { font-weight: 400; color: var(--soft); }
+.verdict { text-align: center; font-size: .875rem; font-weight: 600; color: var(--good); white-space: nowrap; }
+.verdict.diff { color: var(--warn); background: var(--warn-wash); border-radius: 2px; }
+.reads { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .1rem 1rem; padding: .35rem 0 .2rem; }
+.reads dt { font-size: .875rem; color: var(--soft); }
+.reads div { min-width: 0; }
+.reads dd { font-size: 1.25rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.reads dd.none { font-size: 1.125rem; font-weight: 400; color: var(--soft); }
+.reads .cut { margin-top: .35rem; justify-self: start; }
+mark { background: var(--warn-wash); color: var(--warn); box-shadow: inset 0 -2px 0 currentColor; }
+.io { font: .8125rem/1.6 var(--mono); }
+.io li { display: grid; grid-template-columns: 3.2em minmax(0, 1fr) auto; gap: .75rem; padding: .05rem .5rem; margin: 0 -.5rem; }
+.io.out li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: .2rem .5rem; cursor: pointer; }
+.io li.on, .io li.hit { background: var(--pen-wash); }
+.io b { color: var(--pen); font-weight: 600; }
+.io.in b { text-align: right; }
+.io span { overflow-wrap: anywhere; }
+.io button { font: inherit; text-align: left; border: 0; background: none; padding: 0; overflow-wrap: anywhere; }
+
+main section.block { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--edge); }
+.block > p { max-width: 46rem; margin-top: .4rem; }
+table { width: 100%; border-collapse: collapse; margin-top: 1.25rem; }
+th { text-align: left; font-weight: 600; vertical-align: bottom; }
+thead th { padding: 0 1rem .5rem 0; border-bottom: 1px solid var(--edge); }
+tbody th, td { padding: .6rem 1rem .6rem 0; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+tbody th { font-weight: 500; }
+.mark { display: block; font-size: .875rem; }
+.mark.yes { color: var(--good); } .mark.no { color: var(--bad); font-weight: 600; }
+
+.counts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .3rem 1.25rem; margin-top: 1rem; }
+.counts dt { font-weight: 600; font-size: 1.125rem; text-align: right; white-space: nowrap; }
+.counts dd { align-self: center; }
+#liveState { margin-top: 1rem; }
+#liveState .btn { margin-top: .75rem; }
+.form { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 2rem; margin-top: 1.5rem; align-items: start; }
+legend { font-weight: 600; margin-bottom: .5rem; }
+.pick label { display: flex; gap: .6rem; align-items: center; min-height: 2.75rem; }
+.pick input[type=radio] { width: 1.15rem; height: 1.15rem; accent-color: var(--pen); flex: none; }
+input[type=file] { width: 100%; padding: .7rem; border: 1px dashed var(--edge); border-radius: 3px; background: var(--sheet); }
+.warnbox { margin-top: 1rem; }
+.warnbox strong { font-weight: 600; }
+.warnbox p + p { margin-top: .5rem; }
+.edit li { display: grid; grid-template-columns: minmax(0, 1fr) 7rem auto; gap: .1rem .5rem; padding: .6rem 0 .3rem; border-bottom: 1px solid var(--line); }
+.edit li:first-child { padding-top: 0; }
+.edit input, .edit select { width: 100%; min-height: 2.75rem; padding: .35rem .6rem; background: var(--sheet); border: 1px solid var(--edge); border-radius: 3px; }
+.edit .desc { grid-column: 1 / -1; }
+.edit .fdesc { margin: .3rem 0; }
+.edit [aria-invalid=true] { border-color: var(--bad); border-width: 2px; }
+.bar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: 1rem; }
+.status { margin-top: 1rem; min-height: 1.5rem; }
+.status .title { font-weight: 600; }
+.status.err .title { color: var(--bad); }
+progress { display: block; width: 100%; height: 6px; margin-top: .5rem; accent-color: var(--pen); }
+footer { margin-top: 4rem; padding: 1.25rem 0 2.5rem; border-top: 1px solid var(--line); color: var(--soft); font-size: .9375rem; }
+
+@media (max-width: 52rem) {
+  .wrap { padding: 0 1rem; }
+  header { padding: 1rem 0 1rem; }
+  .brand { margin-bottom: .6rem; }
+  .samples .btn { flex: 1 1 auto; padding: .5rem .6rem; }
+  .steps { grid-template-columns: repeat(5, auto); justify-content: space-between; }
+  .steps button { padding-right: 0; } .steps i { display: none; }
+  .steps b { font-size: .9375rem; } .steps span { font-size: .75rem; }
+  .stepline { padding-bottom: .75rem; flex-direction: column; gap: .35rem; }
+  .bench, .form { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  .pairs li { grid-template-columns: minmax(0, 1fr) 5rem minmax(0, 1fr); gap: 0 .5rem; }
+  .viewer { top: 0; max-height: 46vh; z-index: 2; margin: 0 -1rem; border-width: 1px 0; }
+  .rows > li, .io.out li, .pairs li { scroll-margin-top: calc(46vh + 1rem); }
+  .box { margin: -1px; padding: 1px; }
+  .marks .box { outline-width: 1.5px; }
+  .marks .box.on { outline-width: 3px; }
+  [data-step=choice] .words rect.sel { stroke-width: 1; }
+  .chip { font-size: .625rem; }
+  main section.block { margin-top: 3rem; }
+  table, tbody, tr { display: block; }
+  thead { display: none; }
+  tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem 1rem; padding: .75rem 0; border-bottom: 1px solid var(--line); }
+  tbody th, td { padding: 0; border: 0; }
+  td[data-label]::before { content: attr(data-label); display: block; font-size: .8125rem; font-weight: 400; color: var(--soft); }
+  .edit li { grid-template-columns: minmax(0, 1fr) 6.5rem; }
+  .edit .rm { grid-column: 2; grid-row: 2; margin: .3rem 0; }
+  .edit .desc { grid-column: 1; align-self: center; }
+}
+@media (max-width: 52rem) and (max-height: 32rem) { .viewer { position: static; max-height: 80vh; } .rows > li, .io.out li, .pairs li { scroll-margin-top: 1rem; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p class="brand">Docpointer</p>
+  <h1>The AI points to the words. It does not type them.</h1>
+  <p class="lead">Our server copies each value from the words that OCR read on the page. A second AI read of the page image checks it, and a difference gives “Check”.</p>
+</header>
+<main>
+  <section aria-label="Sample documents" class="choose">
+    <div class="samples" id="samples" role="group" aria-label="Choose a document"></div>
+    <p id="note"></p>
+  </section>
+
+  <section aria-label="Extraction, step by step" id="stage">
+    <ol class="steps" id="steps"></ol>
+    <div class="stepline"><p id="stepText"></p><button type="button" class="link" id="play">Play the steps</button></div>
+    <div class="bench">
+      <div class="viewer" id="viewer" tabindex="0" role="region" aria-label="Document pages" data-step="page"></div>
+      <div class="panel" id="panel" tabindex="-1"></div>
+    </div>
+  </section>
+
+  <section class="block" id="compare" aria-labelledby="compareTitle" hidden>
+    <h2 id="compareTitle">What does each read get right alone?</h2>
+    <p id="compareText"></p>
+    <dl class="counts" id="compareCounts"></dl>
+    <table id="compareTable">
+      <thead><tr><th scope="col">Field</th><th scope="col">Printed on the page</th><th scope="col">Copied from the words</th><th scope="col">Second read</th></tr></thead>
+      <tbody id="compareRows"></tbody>
+    </table>
+    <p id="compareSum"></p>
+  </section>
+
+  <section class="block" id="live" aria-labelledby="liveTitle">
+    <h2 id="liveTitle">Run it live</h2>
+    <p id="liveIntro">Change the fields or use your own file. The result opens in the view above.</p>
+    <div id="liveState" role="status" hidden></div>
+    <form class="form" id="form" novalidate>
+      <fieldset id="fieldsSet">
+        <legend>Fields to find <span class="soft" id="count"></span></legend>
+        <ul class="edit" id="edit"></ul>
+        <div class="bar"><button type="button" class="btn" id="add">Add a field</button></div>
+      </fieldset>
+      <div>
+        <fieldset class="pick" id="sourceSet">
+          <legend>Document</legend>
+          <label id="useSampleLabel"><input type="radio" name="source" value="sample" id="useSample" checked> <span id="useSampleText">Sample</span></label>
+          <label><input type="radio" name="source" value="file" id="useFile"> <span>Your own file</span></label>
+          <div id="fileArea" hidden>
+            <label class="vh" for="file">File</label>
+            <input type="file" id="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg">
+          </div>
+        </fieldset>
+        <div class="warnbox small">
+          <p><strong>Do not upload private documents.</strong> <span id="privacy"></span></p>
+          <p class="soft" id="limits"></p>
+        </div>
+        <div class="bar"><button type="submit" class="btn main" id="run">Run live</button></div>
+        <div class="status" id="status" role="status"></div>
+      </div>
+    </form>
+  </section>
+</main>
+<footer>Docpointer is a demo of one idea. The sample documents are synthetic.</footer>
+</div>
+<script>
+"use strict";
+(() => {
+const $ = id => document.getElementById(id);
+const SVG = "http://www.w3.org/2000/svg";
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+/* All data goes into the page as text nodes or as checked numbers. */
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? "" : v);
+  }
+  n.append(...kids.filter(k => k != null && k !== false));
+  return n;
+}
+const unit = v => Math.min(1, Math.max(0, Number(v) || 0));
+const cleanBox = b => b ? { x0: unit(b.x0), y0: unit(b.y0), x1: unit(b.x1), y1: unit(b.y1) } : null;
+const pct = v => (v * 100).toFixed(3) + "%";
+const plural = (n, one, many) => n + " " + (n === 1 ? one : many || one + "s");
+const seconds = ms => ms < 1000 ? Math.round(ms) + " ms" : (ms / 1000).toFixed(1) + " s";
+const money = v => "$" + (v === 0 ? "0" : v < 0.01 ? v.toFixed(5) : v.toFixed(3));
+/* The page rounds a score down, so 0.996 does not become 1.00. */
+const score = v => v == null ? null : (Math.floor(Number(v) * 100 + 1e-9) / 100).toFixed(2);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function runs(ids) {
+  const out = [];
+  for (const id of ids) {
+    const last = out[out.length - 1];
+    if (last && id === last[1] + 1) last[1] = id; else out.push([id, id]);
+  }
+  return out;
+}
+const runText = r => r[0] === r[1] ? String(r[0]) : r[0] + "–" + r[1];
+const idText = ids => runs(ids).map(runText).join(", ");
+function duration(s) {
+  if (s >= 3600 && s % 3600 === 0) return plural(s / 3600, "hour");
+  if (s < 90) return plural(Math.max(1, Math.round(s)), "second");
+  if (s < 5400) return plural(Math.round(s / 60), "minute");
+  return plural(Math.round(s / 3600), "hour");
+}
+
+const STEPS = [
+  { id: "page", name: "Page", who: "our server", text: "Our server checks the file and makes an image of each page." },
+  { id: "words", name: "Words", who: "our server", text: "OCR on our server reads each word. It gives the word a number, a box and a score." },
+  { id: "choice", name: "Choice", who: "OpenAI", text: "OpenAI gets the word list and the field list. For each field it returns only word numbers." },
+  { id: "second", name: "Second read", who: "OpenAI", text: "At the same time, OpenAI reads each value from the page image, without the words. We use this answer only to check." },
+  { id: "result", name: "Result", who: "our server", text: "A value is OK only when both reads agree. Select a value to see its source." },
+];
+const FALLBACK = { max_fields: 20 };
+const S = { samples: [], sample: null, saved: null, view: null, step: "result", sel: null, hover: null, limits: null, live: "starting", fromFiles: false, unsaved: null, fields: [], ticket: 0, busy: false, lost: null };
+
+/* ---------- Network ---------- */
+class ApiError extends Error {
+  constructor(status, code, message, retryAfter) { super(message || ""); this.status = status; this.code = code; this.retryAfter = retryAfter; }
+}
+class NetError extends Error {}
+const API = (() => {
+  const v = (document.querySelector("meta[name=docpointer-api]")?.content || "").trim();
+  return /^https?:\/\//.test(v) ? v.replace(/\/+$/, "") : "";
+})();
+function retrySeconds(h) {
+  if (!h) return null;
+  const n = Number(h);
+  if (Number.isFinite(n)) return Math.max(0, n);
+  const d = Date.parse(h);
+  return Number.isNaN(d) ? null : Math.max(0, (d - Date.now()) / 1000);
+}
+/* limitMs is the time until the answer starts. A slow phone gets more time for the content. */
+async function getJson(url, opts, limitMs) {
+  const stop = new AbortController();
+  let timer = setTimeout(() => stop.abort(), limitMs);
+  try {
+    let res, body = null;
+    try {
+      res = await fetch(url, { ...opts, signal: stop.signal });
+      clearTimeout(timer); timer = setTimeout(() => stop.abort(), 60000);
+      const text = await res.text();
+      try { body = JSON.parse(text); } catch { body = null; }
+    } catch { throw new NetError("network"); }
+    if (!res.ok) {
+      const e = body && body.error || {};
+      /* A page on another origin cannot always read Retry-After. The value is null then. */
+      throw new ApiError(res.status, e.code || "http_" + res.status, e.message, retrySeconds(res.headers.get("Retry-After")));
+    }
+    if (body == null) throw new ApiError(res.status, "bad_response", "");
+    return body;
+  } finally { clearTimeout(timer); }
+}
+const api = (path, opts = {}, limitMs = 20000) => getJson(API + path, opts, limitMs);
+const file = path => getJson(new URL("samples/" + path, document.baseURI).href, {}, 20000);
+/* Saved samples come from the API, or from static files next to the page. The first source that works wins. */
+async function saved(apiPath, filePath) {
+  const fromApi = () => api(apiPath, {}, 5000), fromFile = () => file(filePath);
+  if (API || S.fromFiles) {
+    try { return [await fromFile(), true]; }
+    catch (e) { if (S.fromFiles && !API) throw e; return [await fromApi(), false]; }
+  }
+  try { return [await fromApi(), false]; }
+  catch (e) { try { return [await fromFile(), true]; } catch { throw e; } }
+}
+
+/* ---------- Check the result before use ---------- */
+const isReadReason = t => String(t).startsWith("The second read ");
+function readResult(r) {
+  if (!r || !Array.isArray(r.pages) || !Array.isArray(r.words) || !Array.isArray(r.fields)) throw new ApiError(200, "bad_response", "");
+  return {
+    pages: r.pages.map(p => ({
+      number: Number(p.number), width: Math.max(1, Number(p.width) || 1), height: Math.max(1, Number(p.height) || 1),
+      preview: typeof p.preview === "string" && p.preview.startsWith("data:image/jpeg;base64,") ? p.preview : null,
+    })),
+    words: r.words.map(w => ({ id: Number(w.id), text: String(w.text), page: Number(w.page), box: cleanBox(w.box) || cleanBox({}), score: Number(w.score) })),
+    fields: r.fields.map(f => ({
+      name: String(f.name), value: f.value == null ? null : String(f.value), word_ids: (f.word_ids || []).map(Number),
+      page: f.page == null ? null : Number(f.page), box: cleanBox(f.box), score: f.score, second: f.second_value == null ? null : String(f.second_value),
+      status: ["ok", "check", "not_found"].includes(f.status) ? f.status : "check", reasons: (f.reasons || []).map(String),
+      differ: f.reads_agree === false,
+    })),
+    timings: r.timings_ms || {}, usage: r.usage || null,
+  };
+}
+
+/* ---------- Document view ---------- */
+function drawPages() {
+  const v = $("viewer");
+  v.replaceChildren(); v.scrollTop = 0;
+  const { pages, words, fields } = S.view.result;
+  const owner = new Map();
+  fields.forEach((f, i) => f.word_ids.forEach(id => { if (!owner.has(id)) owner.set(id, i); }));
+  for (const p of pages) {
+    const page = el("div", { class: "page", "data-page": p.number });
+    page.style.aspectRatio = p.width + " / " + p.height;
+    /* A long receipt gets a narrow column, so it does not become too tall. */
+    page.style.width = Math.min(100, 150 * p.width / p.height) + "%";
+    if (p.preview) { const img = el("img", { alt: "Page " + p.number + " of the document" }); img.src = p.preview; page.append(img); }
+    const mine = words.filter(w => w.page === p.number);
+    const svg = layer("words"), veil = layer("veil"), path = document.createElementNS(SVG, "path");
+    let d = "M0 0H1V1H0Z";
+    for (const w of mine) {
+      const { x0, y0, x1, y1 } = w.box;
+      const r = document.createElementNS(SVG, "rect");
+      r.setAttribute("x", x0); r.setAttribute("y", y0);
+      r.setAttribute("width", Math.max(0, x1 - x0)); r.setAttribute("height", Math.max(0, y1 - y0));
+      r.dataset.word = w.id;
+      if (owner.has(w.id)) { r.classList.add("sel"); r.dataset.field = owner.get(w.id); d += `M${x0} ${y0}V${y1}H${x1}V${y0}Z`; }
+      svg.append(r);
+    }
+    path.setAttribute("d", d); path.setAttribute("fill-rule", "evenodd"); veil.append(path);
+    page.append(veil, svg);
+    const boxes = fields.map((f, i) => ({ f, i })).filter(x => x.f.box && x.f.page === p.number)
+      .sort((a, b) => area(b.f.box) - area(a.f.box));
+    for (const { f, i } of boxes) {
+      const b = f.box;
+      const btn = el("button", {
+        type: "button", "data-field": i, "aria-label": "Source of " + f.name + ": " + (f.value || ""),
+        class: "box " + f.status + (f.differ ? " differ" : ""),
+        onclick: () => { select(i, "box"); }, onfocus: () => setHover(i), onblur: () => setHover(null),
+        onpointerenter: e => { if (e.pointerType === "mouse") setHover(i, true); }, onpointerleave: () => setHover(null),
+      });
+      Object.assign(btn.style, { left: pct(b.x0), top: pct(b.y0), width: pct(b.x1 - b.x0), height: pct(b.y1 - b.y0) });
+      page.append(btn);
+      for (const r of runs(f.word_ids)) {
+        const w = mine.find(x => x.id === r[0]);
+        if (!w) continue;
+        const up = w.box.x0 < .08;
+        const c = el("span", { class: up ? "chip up" : "chip", "aria-hidden": "true" }, runText(r));
+        c.style.left = pct(w.box.x0); c.style.top = pct(up ? w.box.y0 : (w.box.y0 + w.box.y1) / 2);
+        page.append(c);
+      }
+    }
+    v.append(page);
+  }
+}
+const area = b => (b.x1 - b.x0) * (b.y1 - b.y0);
+function layer(cls) {
+  const s = document.createElementNS(SVG, "svg");
+  s.setAttribute("class", cls); s.setAttribute("viewBox", "0 0 1 1"); s.setAttribute("preserveAspectRatio", "none"); s.setAttribute("aria-hidden", "true");
+  return s;
+}
+/* The window can cut the lower part of the viewer. The box must be in the part that a person can see. */
+function showSource(i, viewerTop = $("viewer").getBoundingClientRect().top) {
+  const v = $("viewer"), f = S.view.result.fields[i];
+  if (!f || !f.box) return;
+  const page = v.querySelector(`.page[data-page="${f.page}"]`);
+  if (!page) return;
+  const top = page.offsetTop + f.box.y0 * page.offsetHeight, bottom = page.offsetTop + f.box.y1 * page.offsetHeight;
+  const seen = Math.min(v.clientHeight, innerHeight - viewerTop), room = viewerTop >= 0 && seen > 60 ? seen : v.clientHeight;
+  if (top - 28 >= v.scrollTop && bottom + 12 <= v.scrollTop + room) return;
+  v.scrollTo({ top: Math.max(0, (top + bottom) / 2 - room / 2), behavior: calm.matches ? "auto" : "smooth" });
+}
+
+/* The fields to check come first. The index of a field stays the same, because the boxes use it. */
+const checkFirst = (fields, test) => fields.map((f, i) => ({ f, i })).sort((a, b) => test(b.f) - test(a.f));
+function showFirstCheck(viewerTop) {
+  if (S.view && S.sel == null) showSource(S.view.result.fields.findIndex(f => f.box && (S.step === "second" ? f.differ : f.status === "check")), viewerTop);
+}
+
+/* ---------- Selection ---------- */
+function paint() {
+  const on = S.hover ?? S.sel;
+  document.querySelectorAll("#stage [data-field]").forEach(n => {
+    const mine = on != null && Number(n.dataset.field) === on;
+    if (n.tagName === "rect") n.classList.toggle("lit", mine);
+    else n.classList.toggle("on", mine);
+  });
+  document.querySelectorAll("#panel button[data-row]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.row) === S.sel)));
+  if (S.step === "choice") drawReceived(on);
+}
+function setHover(i, fromBox) {
+  if (S.hover === i) return;
+  S.hover = i; paint();
+  if (i != null && !fromBox) showSource(i);
+}
+function select(i, from) {
+  stopPlay();
+  S.sel = i; S.hover = null; paint(); showSource(i);
+  if (from === "box") {
+    const row = $("panel").querySelector(`li[data-field="${i}"]`);
+    if (row) row.scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" });
+  }
+}
+function rowEvents(i) {
+  return {
+    "data-field": i, onclick: () => select(i),
+    onpointerenter: e => { if (e.pointerType === "mouse") setHover(i); }, onpointerleave: () => setHover(null),
+  };
+}
+const rowButton = (i, name, cls) => el("button", { type: "button", class: cls, "data-row": i, "aria-pressed": "false", onfocus: () => setHover(i), onblur: () => setHover(null) }, name);
+
+/* ---------- Steps ---------- */
+let player = null;
+function stopPlay() { if (player) { clearTimeout(player); player = null; } $("play").textContent = "Play the steps"; }
+function play() {
+  stopPlay();
+  S.sel = null;
+  $("viewer").scrollTop = 0;
+  const order = STEPS.map(s => s.id), hold = [1200, 2100, 2600, 3200];
+  let i = 0;
+  const next = () => {
+    setStep(order[i]);
+    if (i < hold.length) { player = setTimeout(next, hold[i]); i++; $("play").textContent = "Stop"; }
+    else { stopPlay(); }
+  };
+  next();
+}
+function setStep(id) {
+  S.step = id; S.hover = null;
+  $("viewer").dataset.step = id;
+  $("viewer").classList.toggle("marks", id === "second" || id === "result");
+  document.querySelectorAll("#steps button").forEach(b => { if (b.dataset.id === id) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+  $("stepText").textContent = STEPS.find(s => s.id === id).text;
+  drawPanel();
+  if (id === "second" || id === "result") showFirstCheck();
+}
+function drawSteps() {
+  $("steps").replaceChildren(...STEPS.map((s, i) => el("li", {}, el("button", {
+    type: "button", "data-id": s.id, onclick: () => { stopPlay(); setStep(s.id); },
+  }, el("b", {}, el("i", {}, (i + 1) + ". "), s.name), el("span", {}, s.who)))));
+}
+
+/* ---------- Panel ---------- */
+function facts(list) {
+  return el("dl", { class: "facts" }, ...list.filter(Boolean).flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)]));
+}
+function origin() {
+  const { kind, result, at } = S.view, u = result.usage;
+  const total = Object.values(result.timings).reduce((a, b) => a + (Number(b) || 0), 0);
+  const when = new Date(at);
+  const time = Number.isNaN(when.getTime()) ? "" : new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(when);
+  const bits = [seconds(total)];
+  if (u) bits.push((Number(u.input_tokens) + Number(u.output_tokens)).toLocaleString("en-US") + " tokens", money(Number(u.cost_usd)), String(u.model));
+  return el("div", { class: "origin small" },
+    el("span", { class: "tag " + kind }, kind === "live" ? "Live result" : "Saved result"),
+    el("span", {}, kind === "live" ? S.view.title + ", " + time : "from a real run, " + time),
+    el("span", { class: "soft" }, bits.join(" · ")),
+    kind === "live" && S.saved && el("button", { type: "button", class: "link", onclick: () => { openView("saved"); } }, "Show the saved result"));
+}
+function drawPanel() {
+  const p = $("panel");
+  if (!S.view) return;
+  const r = S.view.result;
+  const kids = [origin()];
+  if (S.step === "page") {
+    kids.push(el("h2", {}, "File checked"), facts([
+      ["Pages", String(r.pages.length)],
+      ["Page image", r.pages.map(x => x.width + " × " + x.height).filter((x, i, a) => a.indexOf(x) === i).join(", ") + " pixels"],
+      r.timings.file != null && ["Time", seconds(r.timings.file)],
+    ]));
+  } else if (S.step === "words") {
+    const low = [...r.words].sort((a, b) => a.score - b.score).slice(0, 6);
+    kids.push(el("h2", {}, plural(r.words.length, "word") + " found"),
+      facts([r.timings.ocr != null && ["Time", seconds(r.timings.ocr)], ["Large AI model", "Not used"]]),
+      el("h3", {}, "Word under the pointer"), el("p", { class: "mono small", id: "probe" }, "Point at a word on the page, or tap it."),
+      el("h3", {}, "Lowest OCR scores"), wordList(low, w => score(w.score)));
+  } else if (S.step === "choice") {
+    kids.push(el("h3", {}, "OpenAI received"),
+      el("p", { class: "small soft", id: "gotText" }), el("ul", { class: "io in", id: "got" }),
+      el("h3", {}, "OpenAI returned"),
+      el("ul", { class: "io out" }, ...r.fields.map((f, i) => el("li", rowEvents(i), rowButton(i, f.name), el("span", {}, f.word_ids.length ? el("b", {}, idText(f.word_ids)) : "no word")))),
+      el("p", { class: "small soft" }, "Our server rejects a number that is not in the word list."),
+      facts([r.timings.select != null && ["Time", seconds(r.timings.select)]]));
+  } else if (S.step === "second") {
+    const same = r.fields.filter(f => !f.differ).length;
+    kids.push(el("h2", {}, "The reads agree on " + same + " of " + plural(r.fields.length, "field")),
+      el("ul", { class: "pairs" },
+        el("li", { class: "head" }, el("span", {}, "Copied from the words"), el("span"), el("span", {}, "Read from the image")),
+        ...checkFirst(r.fields, f => f.differ).map(({ f, i }) => el("li", rowEvents(i), rowButton(i, f.name), readText(f.value, f.second, f.differ, "span", "v"),
+          el("span", { class: "verdict" + (f.differ ? " diff" : "") }, f.differ ? "≠ different" : "= same"), readText(f.second, f.value, f.differ, "span", "v")))),
+      el("p", { class: "small soft" }, "Capital letters, a missing currency mark and most spaces do not count as a difference."),
+      facts([r.timings.second_read != null && ["Extra wait after Choice", seconds(r.timings.second_read)],
+        r.usage && ["Tokens, both requests", Number(r.usage.input_tokens).toLocaleString("en-US") + " in, " + Number(r.usage.output_tokens).toLocaleString("en-US") + " out"],
+        r.usage && ["Cost, both requests", money(Number(r.usage.cost_usd))]]));
+  } else {
+    const n = s => r.fields.filter(f => f.status === s).length;
+    kids.push(el("h2", {}, [n("check") && n("check") + " to check", n("ok") + " OK", n("not_found") && n("not_found") + " not found"].filter(Boolean).join(", ")),
+      el("p", { class: "small soft" }, "OK: both reads agree and no other check found a problem. The small numbers are word numbers. The pictures are cut from the page."),
+      el("ul", { class: "rows" }, ...checkFirst(r.fields, f => f.status === "check").map(({ f, i }) => resultRow(f, i))));
+  }
+  p.replaceChildren(...kids);
+  paint();
+}
+function wordList(words, right, hits) {
+  return el("ul", { class: "io in" }, ...wordItems(words, right, hits));
+}
+const wordItems = (words, right, hits) => words.map(w => el("li", { class: hits && hits.has(w.id) ? "hit" : null }, el("b", {}, String(w.id)), el("span", {}, w.text), el("span", { class: "soft" }, right(w))));
+function drawReceived(on) {
+  const r = S.view.result, got = $("got");
+  if (!got) return;
+  let i = on != null && r.fields[on].word_ids.length ? on : r.fields.findIndex(f => f.word_ids.length);
+  const ids = i < 0 ? [] : r.fields[i].word_ids;
+  const at = ids.length ? r.words.findIndex(w => w.id === ids[0]) : 0;
+  const from = Math.max(0, Math.min(at - 2, r.words.length - 6));
+  const part = r.words.slice(from, from + 6);
+  $("gotText").textContent = plural(r.fields.length, "field name") + " and " + plural(r.words.length, "word") + " with positions. " + (i < 0 ? "The first words:" : "The words near “" + r.fields[i].name + "”:");
+  got.replaceChildren(...wordItems(part, w => "x " + (w.box.x0 * 100).toFixed(0) + "%  y " + (w.box.y0 * 100).toFixed(0) + "%", new Set(ids)));
+}
+const STATUS = { ok: "OK", check: "Check", not_found: "Not found" };
+/* Mark the part that is different, when most of the text is the same. */
+function readText(text, other, differ, tag, cls) {
+  if (text == null) return el(tag, { class: cls + " none" }, "No value");
+  if (!differ || other == null) return el(tag, { class: cls }, text);
+  const a = [...text], b = [...other];
+  let from = 0, end = 0;
+  while (from < a.length && from < b.length && a[from] === b[from]) from++;
+  while (end < a.length - from && end < b.length - from && a[a.length - 1 - end] === b[b.length - 1 - end]) end++;
+  if (from + end < a.length / 2 || from + end === a.length) return el(tag, { class: cls }, text);
+  return el(tag, { class: cls }, a.slice(0, from).join(""), el("mark", {}, a.slice(from, a.length - end).join("")), a.slice(a.length - end).join(""));
+}
+const refs = f => f.word_ids.length ? el("span", { class: "ref" }, el("span", { class: "vh" }, " word "), idText(f.word_ids)) : null;
+function resultRow(f, i) {
+  const li = el("li", rowEvents(i),
+    rowButton(i, f.name, "name"),
+    el("span", { class: "state" }, score(f.score) && el("span", { class: "soft" }, "score " + score(f.score) + "  "), el("span", { class: f.status }, STATUS[f.status])));
+  if (f.differ) {
+    const mine = readText(f.value, f.second, true, "dd", ""), pic = cutout(f, 1.4);
+    if (refs(f)) mine.append(refs(f));
+    if (pic) mine.append(pic);
+    li.append(el("dl", { class: "reads" }, el("div", {}, el("dt", {}, "Copied from the words"), mine), el("div", {}, el("dt", {}, "Second read"), readText(f.second, f.value, true, "dd", ""))));
+  } else {
+    li.append(f.value == null ? el("span", { class: "value none" }, "No value") : el("span", { class: "value" }, f.value, refs(f)));
+    const pic = cutout(f, 1);
+    if (pic) li.append(pic);
+  }
+  const why = f.differ ? [f.value == null ? "OpenAI selected no words, but the second read found a value. Look at the page." : f.second == null ? "The second read did not find this value. Compare it with the picture." : "The two reads are different. Compare them with the picture.", ...f.reasons.filter(t => !isReadReason(t))]
+    : f.status === "not_found" && !f.reasons.length ? ["Neither read found this field on the page."] : f.reasons;
+  if (why.length) li.append(el("div", { class: "why" }, ...why.map(t => el("p", {}, t))));
+  return li;
+}
+function cutout(f, zoom) {
+  const p = f.box && S.view.result.pages.find(x => x.number === f.page);
+  if (!p || !p.preview) return null;
+  const pad = p.width * .008;
+  const x = Math.max(0, f.box.x0 * p.width - pad), y = Math.max(0, f.box.y0 * p.height - pad);
+  const w = Math.min(p.width, f.box.x1 * p.width + pad) - x, h = Math.min(p.height, f.box.y1 * p.height + pad) - y;
+  const k = Math.min(zoom, (zoom > 1 ? 150 : 190) / w, 44 * zoom / h);
+  const img = el("img", { alt: "" }); img.src = p.preview;
+  Object.assign(img.style, { width: p.width * k + "px", height: p.height * k + "px", left: -x * k + "px", top: -y * k + "px" });
+  const box = el("span", { class: "cut", "aria-hidden": "true" }, img);
+  Object.assign(box.style, { width: w * k + "px", height: h * k + "px" });
+  return box;
+}
+function probe(e) {
+  const t = e.target;
+  if (S.step !== "words" || t.tagName !== "rect" || !S.view) return;
+  const w = S.view.result.words.find(x => x.id === Number(t.dataset.word)), out = $("probe");
+  $("viewer").querySelectorAll("rect.on").forEach(n => n.classList.remove("on"));
+  t.classList.add("on");
+  if (w && out) out.replaceChildren("word " + w.id + ": “" + w.text + "”, score " + score(w.score));
+}
+
+/* ---------- Views ---------- */
+function openView(kind, live) {
+  stopPlay();
+  S.sel = S.hover = S.unsaved = null;
+  S.view = kind === "live" ? live : { kind: "saved", result: S.saved.result, at: S.saved.recorded_at, title: S.saved.title };
+  $("play").hidden = false;
+  drawPages(); setStep(S.step);
+}
+function showEmpty(title, text, label, act) {
+  stopPlay();
+  S.view = null; $("play").hidden = true;
+  $("viewer").replaceChildren(el("div", { class: "empty" }, el("h3", {}, title), text && el("p", { class: "soft" }, text), label && el("button", { type: "button", class: "btn", onclick: act }, label)));
+  $("panel").replaceChildren();
+}
+async function pickSample(s) {
+  const mine = ++S.ticket;
+  S.sample = s; S.saved = null; S.unsaved = null;
+  document.querySelectorAll("#samples button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === s.id)));
+  $("note").textContent = s.note || "";
+  $("useSampleText").textContent = "Sample: " + s.title;
+  if (!S.busy && $("useSample").checked) setFields(s.fields || []);
+  $("compare").hidden = true;
+  showEmpty("The document loads", "");
+  try {
+    const id = encodeURIComponent(s.id), [d] = await saved("/v1/samples/" + id, id + "/saved.json");
+    if (mine !== S.ticket) return;
+    d.result = readResult(d.result);
+    S.saved = d;
+    $("note").replaceChildren((s.note || "") + " ", el("strong", {}, misread(d)));
+    openView("saved"); drawCompare();
+  } catch (e) {
+    if (mine !== S.ticket) return;
+    if (e instanceof ApiError && e.status === 404) {
+      noSaved(s);
+    } else {
+      const m = explain(e);
+      showEmpty("The saved result did not load", e instanceof NetError ? m.text : "The server sent an answer that this page cannot use.", "Try again", () => pickSample(s));
+    }
+  }
+}
+
+/* For a saved sample we know the correct values, so the page can name an OCR error that the second read found. */
+function misread(d) {
+  const text = d.result.words.map(w => w.text).join(" ");
+  const f = d.truth && d.result.fields.find(x => x.differ && x.value != null && d.truth[x.name] != null && x.second === d.truth[x.name] && !text.includes(x.second));
+  return f ? "OCR read " + f.second + " as " + f.value + ". The second read found the difference." : "";
+}
+function noSaved(s) {
+  const text = { ready: "You can run it live now.", starting: "You can run it live when the server is ready.", off: "Choose a different sample." }[S.live];
+  showEmpty("This sample has no saved result", text, S.live === "ready" ? "Run this sample live" : null, () => { $("useSample").checked = true; sourceChanged(); setFields(s.fields || []); go(); });
+  S.unsaved = s;
+}
+
+/* ---------- Comparison ---------- */
+function drawCompare() {
+  const d = S.saved, second = d.typed && Array.isArray(d.typed.fields) ? new Map(d.typed.fields.map(f => [f.name, f])) : null, pointed = d.pointed_correct;
+  const res = new Map(d.result.fields.map(f => [f.name, f])), names = d.truth ? Object.keys(d.truth) : [];
+  if (!second || !pointed || !names.length || !names.every(n => res.has(n) && second.has(n) && n in pointed)) { $("compare").hidden = true; return; }
+  const list = names.map(n => ({ n, f: res.get(n), t: second.get(n), one: pointed[n] === true, two: second.get(n).correct === true, check: res.get(n).status === "check" }));
+  const count = test => list.filter(test).length, all = names.length;
+  const wrong = count(x => !x.one), caught = count(x => !x.one && x.check), extra = count(x => x.one && x.check);
+  $("compareText").textContent = "We know the correct values of this sample, “" + d.title + "”. This is the saved run.";
+  $("compareCounts").replaceChildren(...[
+    [count(x => x.one) + " of " + all, "correct values from the words alone"],
+    [count(x => x.two) + " of " + all, "correct values from the second read alone"],
+    wrong ? [caught + " of " + wrong, wrong === 1 ? "wrong value marked “Check”" : "wrong values marked “Check”"] : ["0", "wrong values, so “Check” had nothing to catch"],
+    [String(extra), extra === 1 ? "correct value also marked “Check”" : "correct values also marked “Check”"],
+  ].flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)]));
+  const show = list.filter(x => !x.one || !x.two || x.check), none = () => el("span", { class: "soft" }, "No value");
+  const mark = (ok, more) => el("span", { class: "mark " + (ok ? "yes" : "no") }, (ok ? "Correct" : "Wrong") + (more || ""));
+  $("compareTable").hidden = !show.length;
+  $("compareRows").replaceChildren(...show.map(x => el("tr", {}, el("th", { scope: "row" }, x.n),
+    el("td", { "data-label": "Printed on the page" }, d.truth[x.n] == null ? el("span", { class: "soft" }, "Not on the page") : String(d.truth[x.n])),
+    el("td", { "data-label": "Copied from the words" }, x.f.value ?? none(), mark(x.one, x.check ? ", marked “Check”" : x.one ? "" : ", not marked")),
+    el("td", { "data-label": "Second read" }, x.t.value == null ? none() : String(x.t.value), mark(x.two)))));
+  $("compareSum").textContent = (show.length && show.length < all ? "The table shows only the fields with a wrong read or a “Check”. " : "") + "One document does not show how often this occurs in general.";
+  $("compare").hidden = false;
+}
+
+/* ---------- Field editor ---------- */
+const maxFields = () => (S.limits || FALLBACK).max_fields;
+let rowId = 0;
+function setFields(list) {
+  $("edit").replaceChildren();
+  list.slice(0, maxFields()).forEach(f => addField(f));
+  if (!list.length) addField();
+  countFields();
+}
+function addField(f = {}) {
+  const id = "f" + (++rowId);
+  const kind = el("select", { id: id + "k", class: "kind" }, ...["text", "money", "date", "number"].map(k => el("option", { value: k }, k)));
+  kind.value = ["text", "money", "date", "number"].includes(f.kind) ? f.kind : "text";
+  const name = el("input", { id: id + "n", class: "fname", maxlength: 60, placeholder: "Field name, for example due date", autocomplete: "off", oninput: e => e.target.removeAttribute("aria-invalid") });
+  const desc = el("input", { id: id + "d", class: "fdesc", maxlength: 200, placeholder: "Description (optional)", autocomplete: "off" });
+  name.value = f.name || ""; desc.value = f.description || "";
+  const more = el("button", { type: "button", class: "link small", onclick: () => { more.hidden = true; desc.hidden = false; desc.focus(); } }, "Add a description");
+  desc.hidden = !desc.value; more.hidden = !desc.hidden;
+  const li = el("li", {},
+    el("div", {}, el("label", { class: "vh", for: id + "n" }, "Field name"), name),
+    el("div", {}, el("label", { class: "vh", for: id + "k" }, "Kind"), kind),
+    el("button", { type: "button", class: "btn rm", onclick: () => {
+      const near = li.nextElementSibling || li.previousElementSibling;
+      li.remove(); countFields();
+      (near ? near.querySelector(".fname") : $("add")).focus();
+    } }, "Remove", el("span", { class: "vh" }, " this field")),
+    el("div", { class: "desc" }, el("label", { class: "vh", for: id + "d" }, "Description"), desc, more));
+  $("edit").append(li); countFields();
+  return name;
+}
+function countFields() {
+  const n = $("edit").children.length;
+  $("count").textContent = "(" + n + " of " + maxFields() + ")";
+  $("add").disabled = n >= maxFields();
+}
+function readFields() {
+  const out = [], seen = new Set();
+  for (const li of $("edit").children) {
+    const input = li.querySelector(".fname"), name = input.value.trim(), key = name.toLowerCase();
+    const bad = !name ? "Each field needs a name." : seen.has(key) ? "Two fields have the same name. Change one of them." : null;
+    if (bad) { input.setAttribute("aria-invalid", "true"); input.focus(); throw new FormError(bad); }
+    seen.add(key);
+    out.push({ name, description: li.querySelector(".fdesc").value.trim(), kind: li.querySelector(".kind").value });
+  }
+  if (!out.length) throw new FormError("Add one field or more.");
+  return out;
+}
+class FormError extends Error {}
+const megabytes = b => (b / (b % 1048576 === 0 ? 1048576 : 1e6)).toFixed(1).replace(/\.0$/, "") + " MB";
+
+/* ---------- Error messages ---------- */
+function explain(e) {
+  const L = S.limits || {};
+  if (e instanceof FormError) return { title: "The run did not start", text: e.message };
+  if (e instanceof NetError) return { title: "The connection is lost", text: "The page cannot reach the server. Check your network and try again." };
+  const later = e.retryAfter != null
+    ? " Try again in " + duration(e.retryAfter) + (e.retryAfter >= 60 ? (e.retryAfter > 43200 ? ", on " : ", at ") + new Date(Date.now() + e.retryAfter * 1000).toLocaleString("en-GB", e.retryAfter > 43200 ? { weekday: "long", hour: "2-digit", minute: "2-digit" } : { hour: "2-digit", minute: "2-digit" }) : "") + "."
+    : " Try again later.";
+  const saved = " The saved samples still work.";
+  const M = {
+    unsupported_file: ["This file type does not work", "Use a PDF, PNG or JPEG file. The server checks the content, not the file name."],
+    file_too_large: ["The file is too large", L.max_file_bytes ? "The limit is " + megabytes(L.max_file_bytes) + ". Use a smaller file." : "Use a smaller file."],
+    too_many_pages: ["The document has too many pages", L.max_pages ? "The limit is " + plural(L.max_pages, "page") + ". Use a shorter document." : "Use a shorter document."],
+    image_too_large: ["The image has too many pixels", "Make the image smaller and try again."],
+    broken_file: ["The server cannot open this file", "The file is damaged or has a password. Save it again and try the new file."],
+    too_much_text: ["The document has too much text", "Use a document with less text or fewer pages."],
+    upload_timeout: ["The upload took too long", "Use a smaller file or a faster connection."],
+    no_text: ["OCR found no words", "Use a sharper image, or a page with printed text."],
+    model_unavailable: ["OpenAI does not answer now", "The server tried more than one time. Run it again in a few minutes." + saved],
+    model_rate_limited: ["OpenAI limits our requests now", "Run it again in a few minutes." + saved],
+    model_not_configured: ["Live runs are off", "This server has no OpenAI key." + saved],
+    model_budget_reached: ["The OpenAI budget of this demo is used", "Live runs are off until there is a new budget." + saved],
+    model_bad_answer: ["OpenAI returned an answer that failed our checks", "The server did not use it. Run it again, or change the field descriptions."],
+    ip_limit: ["You reached the limit for live runs", (L.runs_per_ip_per_hour ? "The limit is " + L.runs_per_ip_per_hour + " each hour for one IP address." : "There is a limit for one IP address.") + later + saved],
+    daily_limit: ["The demo reached its limit for today", (L.runs_per_day ? "The limit is " + L.runs_per_day + " live runs each day for all users." : "") + later + saved],
+    queue_full: ["The queue is full", "Other runs must finish first." + later],
+    timeout: ["The job took too long", "The server stopped it. Run it again, or use a document with less text."],
+    internal_error: ["The server has a problem", "Run it again in a few minutes." + saved],
+    unavailable: ["The server is not ready", "Its database does not answer. Run it again in a few minutes." + saved],
+    bad_fields: ["The server did not accept the fields", "Check the names, kinds and descriptions."],
+    bad_request: ["The server did not accept the request", "Choose a sample or one file, and try again."],
+    idempotency_conflict: ["This request was already used for a different run", "Press “Run live” to start a new run."],
+    unknown_sample: ["The server does not have this sample", "Choose a different sample or use your own file."],
+    not_found: ["The server does not have this address", "Load the page again. The page and the server can have different versions."],
+    method_not_allowed: ["The server did not accept the request", "Load the page again. The page and the server can have different versions."],
+    bad_response: ["The server sent an answer that this page cannot use", "Run it again. If it fails again, use a saved sample."],
+    expired: ["This result is not available now", "Results expire after " + duration(L.result_ttl_s || 3600) + ". Run it again."],
+  };
+  let m = M[e.code];
+  if (!m) {
+    if (e.status === 400 || e.status === 422) m = M.bad_fields;
+    else if (e.status === 404) m = M.not_found;
+    else if (e.status === 409) m = M.idempotency_conflict;
+    else if (e.status === 413) m = M.file_too_large;
+    else if (e.status === 415) m = M.unsupported_file;
+    else if (e.status === 429) m = ["Too many requests", later.trim()];
+    else m = ["The run failed", "Run it again in a few minutes." + saved];
+  }
+  const known = !!M[e.code] && !["bad_fields", "bad_request"].includes(e.code);
+  return { title: m[0], text: m[1], detail: (known ? "" : e.message ? "Server message: " + e.message + " " : "") + (e.code ? "Code: " + e.code : "") };
+}
+
+/* ---------- Live run ---------- */
+function say(kind, title, text, detail, action) {
+  const s = $("status");
+  s.className = "status" + (kind === "err" ? " err" : "");
+  s.replaceChildren(el("p", { class: "title" }, title), text ? el("p", { id: "statusText" }, text) : "", detail ? el("p", { class: "small soft" }, detail) : "",
+    kind === "busy" ? el("progress", { "aria-label": "The job runs" }) : "", action ? el("button", { type: "button", class: "btn", onclick: action[1] }, action[0]) : "");
+  if (kind === "err") s.scrollIntoView({ block: "nearest" });
+}
+function fail(e, action) { const m = explain(e); say("err", m.title, m.text, m.detail, action); }
+function lock(on) {
+  S.busy = on;
+  $("fieldsSet").disabled = $("sourceSet").disabled = on;
+  $("run").disabled = on || S.live !== "ready";
+  $("run").textContent = on ? "Running" : "Run live";
+  if (!on) countFields();
+}
+function setLive(state) {
+  S.live = state;
+  const box = $("liveState");
+  $("form").hidden = $("liveIntro").hidden = state === "off";
+  box.hidden = state === "ready";
+  if (state === "starting") box.replaceChildren(el("h3", {}, "The live server is starting"), el("p", {}, "This can take a minute after a sleep. You can change the fields now. The saved samples work without the server."));
+  if (state === "off") box.replaceChildren(el("h3", {}, "Live runs are not available now"), el("p", {}, "The live server does not answer. The saved samples above come from real runs and still work."), el("button", { type: "button", class: "btn", onclick: () => findServer() }, "Try again"));
+  $("run").disabled = S.busy || state !== "ready";
+  drawLimits();
+  if (S.unsaved) noSaved(S.unsaved);
+}
+/* A host that sleeps can hold the first request or answer with an error page, so the page asks again. */
+let search = 0;
+async function findServer() {
+  const mine = ++search;
+  setLive("starting");
+  const until = Date.now() + WAKE;
+  while (Date.now() < until) {
+    try { await api("/health", {}, Math.max(1000, until - Date.now())); await getLimits(); if (mine === search) setLive("ready"); return mine === search; }
+    catch (e) { if (mine !== search) return false; if (!API && e instanceof ApiError && e.status === 404) break; }
+    await wait(3000);
+  }
+  if (mine === search) setLive("off");
+  return false;
+}
+const WAKE = 120000;
+async function getLimits() {
+  try { S.limits = await api("/v1/limits", {}, 5000); } catch { /* the page has a text for missing limits */ }
+  drawLimits();
+}
+function newKey() {
+  /* randomUUID exists only on a secure origin. getRandomValues exists on each origin. */
+  if (crypto.randomUUID) return crypto.randomUUID();
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+}
+async function post(body, key) {
+  for (let i = 0; ; i++) {
+    try { return await api("/v1/extractions", { method: "POST", body, headers: { "Idempotency-Key": key } }, 60000); }
+    catch (e) {
+      const again = e instanceof NetError || (e instanceof ApiError && [502, 503, 504].includes(e.status));
+      if (!again || i >= 2) throw e;
+      say("busy", "The connection is lost", "The page sends the same request again. This does not start a second run.");
+      await wait(1000 * 2 ** i);
+    }
+  }
+}
+async function go() {
+  if (S.busy) return;
+  let fields, title, body = new FormData(), mark;
+  try {
+    fields = readFields();
+    if ($("useFile").checked) {
+      const f = $("file").files[0];
+      if (!f) throw new FormError("Choose a file first.");
+      if (!f.size) throw new FormError("This file is empty. Choose a different file.");
+      if (S.limits && f.size > S.limits.max_file_bytes) throw new ApiError(413, "file_too_large");
+      body.append("file", f); title = f.name; mark = [f.name, f.size, f.lastModified];
+    } else {
+      if (!S.sample) throw new FormError("Choose a sample or your own file.");
+      body.append("sample_id", S.sample.id); title = S.sample.title; mark = [S.sample.id];
+    }
+    body.append("fields", JSON.stringify(fields));
+  } catch (e) { fail(e); return; }
+  /* After a lost network or a server error, the same request keeps its key, so the server does not start a second job. */
+  const print = JSON.stringify([mark, fields]);
+  const key = S.lost && S.lost.print === print ? S.lost.key : newKey();
+  S.lost = null;
+  lock(true);
+  say("busy", "The page sends the request", "");
+  $("status").scrollIntoView({ block: "nearest" });
+  try {
+    const job = await post(body, key);
+    if (typeof job.id !== "string") throw new ApiError(200, "bad_response", "");
+    await poll({ id: job.id, title, start: Date.now() });
+  } catch (e) {
+    if (e instanceof NetError || (e instanceof ApiError && (e.status >= 500 || e.status === 429))) S.lost = { print, key };
+    lock(false); fail(e);
+  }
+}
+const PATIENCE = 120000;
+async function poll(job) {
+  let gap = 500, misses = 0, shown = "";
+  const until = Date.now() + PATIENCE, resume = () => { if (!S.busy) { lock(true); poll(job); } };
+  const stopWith = (f) => { lock(false); f(); };
+  try {
+    for (;;) {
+      await wait(gap);
+      gap = Math.min(4000, gap * 1.4);
+      let j;
+      try {
+        j = await api("/v1/extractions/" + encodeURIComponent(job.id), {}, 15000); misses = 0;
+      } catch (e) {
+        const soft = e instanceof NetError || (e instanceof ApiError && e.status >= 500);
+        if (e instanceof ApiError && e.status === 404) throw new ApiError(404, "expired", "");
+        if (e instanceof ApiError && e.status === 429) { gap = Math.max(gap, Math.min(30, e.retryAfter ?? 5) * 1000); }
+        else if (!soft) throw e;
+        else if (++misses >= 6) return stopWith(() => say("err", "The connection is lost", "The job can still run on the server. Check your network.", "", ["Check the job again", resume]));
+        else { shown = "lost"; say("busy", "The connection is lost", "The page asks for the result again."); }
+      }
+      if (j && j.state === "done") {
+        const result = readResult(j.result);
+        S.step = "result";
+        openView("live", { kind: "live", result, at: Date.now(), title: job.title });
+        lock(false);
+        say("ok", "The live result is ready", "It took " + seconds(Date.now() - job.start) + ", with the time in the queue.", "", ["Show the result", toStage]);
+        toStage();
+        return;
+      }
+      if (j && j.state === "failed") throw new ApiError(200, j.error && j.error.code || "failed", j.error && j.error.message);
+      if (Date.now() > until) return stopWith(() => say("err", "The job takes too long", "It did not finish in " + duration((Date.now() - job.start) / 1000) + ". It can still finish on the server.", "", ["Continue to wait", resume]));
+      if (j) {
+        const now = j.state + (j.attempts > 1 ? j.attempts : "");
+        if (now !== shown) {
+          shown = now;
+          if (j.state === "queued") say("busy", "Queued", "The job waits for a free worker.");
+          else say("busy", "Running" + (j.attempts > 1 ? ", try " + j.attempts : ""), "OCR reads the words. Then OpenAI selects word numbers and reads the page image.");
+        }
+      }
+    }
+  } catch (e) { stopWith(() => fail(e)); }
+}
+function toStage() {
+  showFirstCheck(document.querySelector(".bench").getBoundingClientRect().top - $("steps").getBoundingClientRect().top);
+  $("steps").scrollIntoView({ block: "start", behavior: calm.matches ? "auto" : "smooth" });
+  $("panel").focus({ preventScroll: true });
+}
+function sourceChanged() { $("fileArea").hidden = !$("useFile").checked; }
+
+/* ---------- Start ---------- */
+function drawLimits() {
+  const L = S.limits;
+  $("privacy").textContent = "The server deletes the file after the job. The result, with its page preview, expires after " + (L ? duration(L.result_ttl_s) : "a limited time") + ". If the server sleeps then, it deletes the result when it starts again. The words, the page images and your field list go to OpenAI.";
+  $("limits").textContent = L
+    ? "PDF, PNG or JPEG. Limits: " + megabytes(L.max_file_bytes) + ", " + plural(L.max_pages, "page") + ", " + plural(L.max_fields, "field") + ". " + plural(L.runs_per_ip_per_hour, "live run") + " each hour for one IP address, " + L.runs_per_day + " each day for all users."
+    : S.live === "starting" ? "PDF, PNG or JPEG. The limits appear when the server is ready."
+    : "PDF, PNG or JPEG. The page could not load the limits. The server still applies them.";
+  countFields();
+}
+async function loadSamples(last) {
+  showEmpty("The samples load", "");
+  try {
+    const [list, fromFiles] = await saved("/v1/samples", "index.json");
+    if (!Array.isArray(list)) throw new ApiError(200, "bad_response", "");
+    S.samples = list; S.fromFiles = fromFiles;
+    if (list.length && $("useSample").disabled) { $("useSample").disabled = false; if (!$("file").files.length) $("useSample").checked = true; sourceChanged(); }
+    if (API || fromFiles) findServer(); else { setLive("ready"); getLimits(); }
+    $("samples").replaceChildren(...list.map(s => el("button", { type: "button", class: "btn", "data-id": s.id, "aria-pressed": "false", onclick: () => { pickSample(s); if (S.step === "page") S.step = "result"; } }, String(s.title))));
+    if (list.length) await pickSample(list[0]);
+    else noSamples("There are no samples", "You can use your own file below.");
+  } catch (e) { noSamples("The samples did not load", explain(e).text, true); if (await findServer() && last !== true) loadSamples(true); }
+}
+function noSamples(title, text, retry) {
+  $("useSample").disabled = true; $("useFile").checked = true; sourceChanged();
+  showEmpty(title, text, retry ? "Try again" : null, () => loadSamples());
+}
+
+drawSteps();
+setStep("result");
+$("play").addEventListener("click", () => { if (player) stopPlay(); else play(); });
+$("viewer").addEventListener("pointerover", probe);
+$("viewer").addEventListener("click", probe);
+$("add").addEventListener("click", () => addField().focus());
+$("form").addEventListener("change", e => { if (e.target.name === "source") sourceChanged(); });
+/* Enter in a text field must not start a run that costs money. */
+$("edit").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT") e.preventDefault(); });
+$("form").addEventListener("submit", e => { e.preventDefault(); go(); });
+setFields([]); sourceChanged(); drawLimits();
+$("run").disabled = true;
+loadSamples();
+})();
+</script>
+</body>
+</html>

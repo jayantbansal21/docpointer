@@ -1,0 +1,114 @@
+{
+  "fields": [
+    {
+      "name": "Supplier",
+      "description": "Name of the company that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Supplier street",
+      "description": "Street and number of the supplier",
+      "kind": "text"
+    },
+    {
+      "name": "Document number",
+      "description": "The number of this invoice, bill, receipt, order or credit note",
+      "kind": "text"
+    },
+    {
+      "name": "Issue date",
+      "description": "The date of the document",
+      "kind": "date"
+    },
+    {
+      "name": "Delivery date",
+      "description": "The day on which the goods arrive",
+      "kind": "date"
+    },
+    {
+      "name": "Net amount",
+      "description": "The sum before tax",
+      "kind": "money"
+    },
+    {
+      "name": "Tax amount",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Amount to pay",
+      "description": "The final amount that the customer must pay",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Supplier": "Silver Creek Seeds",
+    "Supplier street": "7741 Orchard Road",
+    "Document number": "SC-50277",
+    "Issue date": "02 Mar 2027",
+    "Delivery date": "09 Mar 2027",
+    "Net amount": "$404.50",
+    "Tax amount": "$32.36",
+    "Amount to pay": "$460.86"
+  },
+  "truth_boxes": {
+    "Supplier": [
+      1,
+      0.08463,
+      0.1536,
+      0.25648,
+      0.16504
+    ],
+    "Supplier street": [
+      1,
+      0.08449,
+      0.17583,
+      0.22971,
+      0.18547
+    ],
+    "Document number": [
+      1,
+      0.09948,
+      0.08238,
+      0.17615,
+      0.09178
+    ],
+    "Issue date": [
+      1,
+      0.06598,
+      0.28409,
+      0.16604,
+      0.29357
+    ],
+    "Delivery date": [
+      1,
+      0.51758,
+      0.28569,
+      0.61765,
+      0.29517
+    ],
+    "Net amount": [
+      1,
+      0.08025,
+      0.54298,
+      0.1505,
+      0.55463
+    ],
+    "Tax amount": [
+      1,
+      0.29799,
+      0.54375,
+      0.35694,
+      0.55537
+    ],
+    "Amount to pay": [
+      1,
+      0.73347,
+      0.5453,
+      0.80694,
+      0.55696
+    ]
+  },
+  "layout": "test-strip",
+  "damage": "light"
+}

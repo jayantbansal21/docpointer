@@ -1,0 +1,128 @@
+{
+  "fields": [
+    {
+      "name": "Company",
+      "description": "Name of the company or organization that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Customer name",
+      "description": "The person or the company that the document is for",
+      "kind": "text"
+    },
+    {
+      "name": "Invoice ID",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Date of issue",
+      "description": "The date of the document itself",
+      "kind": "date"
+    },
+    {
+      "name": "Sum before tax",
+      "description": "The sum of the lines before discount, shipping and tax",
+      "kind": "money"
+    },
+    {
+      "name": "CGST",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "SGST",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Total",
+      "description": "The final total of the document, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "Discount",
+      "description": "The amount of the discount",
+      "kind": "money"
+    },
+    {
+      "name": "IBAN",
+      "description": "Bank account of the company",
+      "kind": "text"
+    }
+  ],
+  "truth": {
+    "Company": "Sundaravalli Cotton Weaves Private Limited",
+    "Customer name": "Lotus Home Linen",
+    "Invoice ID": "SCW/27-28/0316",
+    "Date of issue": "24-01-2028",
+    "Sum before tax": "Rs. 77,550.00",
+    "CGST": "Rs. 1,938.75",
+    "SGST": "Rs. 1,938.75",
+    "Total": "Rs. 81,427.50",
+    "Discount": null,
+    "IBAN": null
+  },
+  "truth_boxes": {
+    "Company": [
+      1,
+      0.06047,
+      0.10039,
+      0.37844,
+      0.11491
+    ],
+    "Customer name": [
+      1,
+      0.1458,
+      0.25654,
+      0.27266,
+      0.26758
+    ],
+    "Invoice ID": [
+      1,
+      0.73779,
+      0.09509,
+      0.83962,
+      0.10461
+    ],
+    "Date of issue": [
+      1,
+      0.73848,
+      0.1184,
+      0.80645,
+      0.12741
+    ],
+    "Sum before tax": [
+      1,
+      0.84334,
+      0.40964,
+      0.92992,
+      0.42121
+    ],
+    "CGST": [
+      1,
+      0.85143,
+      0.437,
+      0.93075,
+      0.44846
+    ],
+    "SGST": [
+      1,
+      0.85226,
+      0.46436,
+      0.93159,
+      0.47582
+    ],
+    "Total": [
+      1,
+      0.84503,
+      0.49172,
+      0.93242,
+      0.5033
+    ],
+    "Discount": null,
+    "IBAN": null
+  },
+  "layout": "final-grid",
+  "damage": "strong"
+}

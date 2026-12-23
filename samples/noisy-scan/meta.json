@@ -1,0 +1,57 @@
+{
+  "id": "noisy-scan",
+  "title": "Noisy scan",
+  "note": "From our test set. We chose it because OCR reads one amount wrong.",
+  "fields": [
+    {
+      "name": "Supplier",
+      "description": "Name of the company that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Document number",
+      "description": "The number of this invoice, bill, receipt, order or credit note",
+      "kind": "text"
+    },
+    {
+      "name": "Customer number",
+      "description": "The number of the customer or the account",
+      "kind": "text"
+    },
+    {
+      "name": "Issue date",
+      "description": "The date of the document",
+      "kind": "date"
+    },
+    {
+      "name": "Payment deadline",
+      "description": "The last day to pay",
+      "kind": "date"
+    },
+    {
+      "name": "Net amount",
+      "description": "The sum before tax",
+      "kind": "money"
+    },
+    {
+      "name": "Tax amount",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Amount to pay",
+      "description": "The final amount that the customer must pay",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Supplier": "Kiteworth Translation",
+    "Document number": "KT-88-204",
+    "Customer number": "MMT07",
+    "Issue date": "2027-09-02",
+    "Payment deadline": null,
+    "Net amount": "$3,568.00",
+    "Tax amount": "$535.20",
+    "Amount to pay": "$4,103.20"
+  }
+}

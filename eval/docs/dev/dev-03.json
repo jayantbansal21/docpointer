@@ -1,0 +1,101 @@
+{
+  "fields": [
+    {
+      "name": "Vendor name",
+      "description": "The company that sent the document",
+      "kind": "text"
+    },
+    {
+      "name": "Invoice number",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Invoice date",
+      "description": "",
+      "kind": "date"
+    },
+    {
+      "name": "Due date",
+      "description": "The last day for the payment",
+      "kind": "date"
+    },
+    {
+      "name": "Subtotal",
+      "description": "The sum before tax",
+      "kind": "money"
+    },
+    {
+      "name": "Tax",
+      "description": "The tax amount",
+      "kind": "money"
+    },
+    {
+      "name": "Total due",
+      "description": "The full amount to pay",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Vendor name": "Brennhof Werkzeuge GmbH",
+    "Invoice number": "RE-778120",
+    "Invoice date": "05.02.2027",
+    "Due date": "07.03.2027",
+    "Subtotal": "3.051,40 EUR",
+    "Tax": "579,77 EUR",
+    "Total due": "3.631,17 EUR"
+  },
+  "truth_boxes": {
+    "Vendor name": [
+      1,
+      0.06328,
+      0.05899,
+      0.47011,
+      0.08325
+    ],
+    "Invoice number": [
+      1,
+      0.82949,
+      0.10042,
+      0.91919,
+      0.11049
+    ],
+    "Invoice date": [
+      1,
+      0.83073,
+      0.12094,
+      0.91963,
+      0.131
+    ],
+    "Due date": [
+      1,
+      0.8316,
+      0.16199,
+      0.9205,
+      0.17205
+    ],
+    "Subtotal": [
+      1,
+      0.80962,
+      0.45614,
+      0.92678,
+      0.46878
+    ],
+    "Tax": [
+      1,
+      0.82625,
+      0.48007,
+      0.92809,
+      0.49255
+    ],
+    "Total due": [
+      1,
+      0.81063,
+      0.50402,
+      0.92781,
+      0.51723
+    ]
+  },
+  "layout": "dev-classic",
+  "damage": "strong"
+}

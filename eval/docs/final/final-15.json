@@ -1,0 +1,128 @@
+{
+  "fields": [
+    {
+      "name": "Company",
+      "description": "Name of the company or organization that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Customer name",
+      "description": "The person or the company that the document is for",
+      "kind": "text"
+    },
+    {
+      "name": "Invoice ID",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Arrival date",
+      "description": "",
+      "kind": "date"
+    },
+    {
+      "name": "Departure date",
+      "description": "",
+      "kind": "date"
+    },
+    {
+      "name": "State tax",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "City tax",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Total",
+      "description": "The final total of the document, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "Tip",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "VAT registration number",
+      "description": "The VAT number of the company that issued the document",
+      "kind": "text"
+    }
+  ],
+  "truth": {
+    "Company": "Cypress Court Motor Lodge",
+    "Customer name": "Rutger Maldonado",
+    "Invoice ID": "77-2150",
+    "Arrival date": "02/17/2028",
+    "Departure date": "02/19/2028",
+    "State tax": "$11.76",
+    "City tax": "$5.04",
+    "Total": "$184.80",
+    "Tip": null,
+    "VAT registration number": null
+  },
+  "truth_boxes": {
+    "Company": [
+      1,
+      0.32066,
+      0.05211,
+      0.69353,
+      0.07395
+    ],
+    "Customer name": [
+      1,
+      0.08634,
+      0.13402,
+      0.26558,
+      0.14916
+    ],
+    "Invoice ID": [
+      1,
+      0.86375,
+      0.14204,
+      0.92519,
+      0.15166
+    ],
+    "Arrival date": [
+      1,
+      0.83757,
+      0.16292,
+      0.92484,
+      0.17503
+    ],
+    "Departure date": [
+      1,
+      0.83722,
+      0.18459,
+      0.92449,
+      0.1967
+    ],
+    "State tax": [
+      1,
+      0.86686,
+      0.44425,
+      0.92028,
+      0.45666
+    ],
+    "City tax": [
+      1,
+      0.87533,
+      0.46941,
+      0.91987,
+      0.48174
+    ],
+    "Total": [
+      1,
+      0.84589,
+      0.49483,
+      0.91946,
+      0.50682
+    ],
+    "Tip": null,
+    "VAT registration number": null
+  },
+  "layout": "final-folio",
+  "damage": "strong"
+}

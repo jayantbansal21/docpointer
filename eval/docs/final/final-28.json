@@ -1,0 +1,147 @@
+{
+  "fields": [
+    {
+      "name": "Company",
+      "description": "Name of the company or organization that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Customer name",
+      "description": "The person or the company that the document is for",
+      "kind": "text"
+    },
+    {
+      "name": "Invoice ID",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Date of issue",
+      "description": "The date of the document itself",
+      "kind": "date"
+    },
+    {
+      "name": "Pay by",
+      "description": "The last date for the payment",
+      "kind": "date"
+    },
+    {
+      "name": "Period covered",
+      "description": "The first day and the last day, as printed",
+      "kind": "text"
+    },
+    {
+      "name": "Sum before tax",
+      "description": "The sum of the lines before discount, shipping and tax",
+      "kind": "money"
+    },
+    {
+      "name": "VAT",
+      "description": "The amount of value added tax",
+      "kind": "money"
+    },
+    {
+      "name": "Total",
+      "description": "The final total of the document, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "Quantity used",
+      "description": "The total quantity used in the period",
+      "kind": "number"
+    },
+    {
+      "name": "Customer PO",
+      "description": "The purchase order number of the customer",
+      "kind": "text"
+    }
+  ],
+  "truth": {
+    "Company": "Quillstack Software Ltd",
+    "Customer name": "Fennimore Publishing",
+    "Invoice ID": "QS-7F3A-0021",
+    "Date of issue": "1 April 2028",
+    "Pay by": "15 April 2028",
+    "Period covered": "1 Mar 2028 - 31 Mar 2028",
+    "Sum before tax": "€372.74",
+    "VAT": "€85.73",
+    "Total": "€458.47",
+    "Quantity used": "120,580",
+    "Customer PO": null
+  },
+  "truth_boxes": {
+    "Company": [
+      1,
+      0.68145,
+      0.06328,
+      0.91935,
+      0.07526
+    ],
+    "Customer name": [
+      1,
+      0.08065,
+      0.23033,
+      0.25484,
+      0.24173
+    ],
+    "Invoice ID": [
+      1,
+      0.26613,
+      0.10604,
+      0.38065,
+      0.11517
+    ],
+    "Date of issue": [
+      1,
+      0.26613,
+      0.12429,
+      0.35968,
+      0.13569
+    ],
+    "Pay by": [
+      1,
+      0.26613,
+      0.14367,
+      0.37016,
+      0.15507
+    ],
+    "Period covered": [
+      1,
+      0.26613,
+      0.1642,
+      0.46452,
+      0.17218
+    ],
+    "Sum before tax": [
+      1,
+      0.85,
+      0.49658,
+      0.91935,
+      0.50627
+    ],
+    "VAT": [
+      1,
+      0.85968,
+      0.52052,
+      0.91935,
+      0.53022
+    ],
+    "Total": [
+      1,
+      0.84194,
+      0.54504,
+      0.91935,
+      0.55416
+    ],
+    "Quantity used": [
+      2,
+      0.57016,
+      0.26112,
+      0.64516,
+      0.27195
+    ],
+    "Customer PO": null
+  },
+  "layout": "final-sub",
+  "damage": "clean"
+}

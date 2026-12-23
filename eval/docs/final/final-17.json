@@ -1,0 +1,102 @@
+{
+  "fields": [
+    {
+      "name": "Company",
+      "description": "Name of the company or organization that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Receipt number",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Date of issue",
+      "description": "The date of the document itself",
+      "kind": "date"
+    },
+    {
+      "name": "Discount",
+      "description": "The amount of the discount",
+      "kind": "money"
+    },
+    {
+      "name": "Sum before tax",
+      "description": "The sum of the lines before discount, shipping and tax",
+      "kind": "money"
+    },
+    {
+      "name": "Total",
+      "description": "The final total of the document, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "Change given",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Contact person",
+      "description": "The person at the company who handles the document",
+      "kind": "text"
+    }
+  ],
+  "truth": {
+    "Company": "Nakano Paper & Pen",
+    "Receipt number": "A/55-0932",
+    "Date of issue": "01/29/2028",
+    "Discount": "-$5.00",
+    "Sum before tax": "$94.75",
+    "Total": "$97.72",
+    "Change given": null,
+    "Contact person": null
+  },
+  "truth_boxes": {
+    "Company": [
+      1,
+      0.24885,
+      0.07678,
+      0.7353,
+      0.11159
+    ],
+    "Receipt number": [
+      1,
+      0.74246,
+      0.24658,
+      0.91778,
+      0.26715
+    ],
+    "Date of issue": [
+      1,
+      0.72747,
+      0.28274,
+      0.91842,
+      0.30345
+    ],
+    "Discount": [
+      1,
+      0.81841,
+      0.65612,
+      0.92497,
+      0.67507
+    ],
+    "Sum before tax": [
+      1,
+      0.81461,
+      0.61783,
+      0.9243,
+      0.6368
+    ],
+    "Total": [
+      1,
+      0.74536,
+      0.76701,
+      0.8958,
+      0.79376
+    ],
+    "Change given": null,
+    "Contact person": null
+  },
+  "layout": "final-ticket",
+  "damage": "light"
+}

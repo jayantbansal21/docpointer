@@ -1,0 +1,82 @@
+{
+  "fields": [
+    {
+      "name": "Supplier",
+      "description": "Name of the company that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Issue date",
+      "description": "The date of the document",
+      "kind": "date"
+    },
+    {
+      "name": "Net amount",
+      "description": "The sum before tax",
+      "kind": "money"
+    },
+    {
+      "name": "Tax amount",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Amount to pay",
+      "description": "The final amount that the customer must pay",
+      "kind": "money"
+    },
+    {
+      "name": "Discount",
+      "description": "",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Supplier": "Fjellheim Hyttebygg",
+    "Issue date": "4 February 2027",
+    "Net amount": "230 600,00 kr",
+    "Tax amount": "57 650,00 kr",
+    "Amount to pay": "288 250,00 kr",
+    "Discount": null
+  },
+  "truth_boxes": {
+    "Supplier": [
+      1,
+      0.31613,
+      0.05473,
+      0.68387,
+      0.07982
+    ],
+    "Issue date": [
+      1,
+      0.75137,
+      0.14994,
+      0.88766,
+      0.16249
+    ],
+    "Net amount": [
+      1,
+      0.76774,
+      0.41676,
+      0.8879,
+      0.4293
+    ],
+    "Tax amount": [
+      1,
+      0.78226,
+      0.44185,
+      0.8879,
+      0.45439
+    ],
+    "Amount to pay": [
+      1,
+      0.75161,
+      0.46693,
+      0.8871,
+      0.47891
+    ],
+    "Discount": null
+  },
+  "layout": "test-letter",
+  "damage": "clean"
+}

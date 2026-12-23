@@ -1,0 +1,114 @@
+{
+  "fields": [
+    {
+      "name": "Vendor name",
+      "description": "The company that sent the document",
+      "kind": "text"
+    },
+    {
+      "name": "Account number",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Service period",
+      "description": "The first and the last day of the service",
+      "kind": "text"
+    },
+    {
+      "name": "Due date",
+      "description": "The last day for the payment",
+      "kind": "date"
+    },
+    {
+      "name": "Previous balance",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Amount paid",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Total due",
+      "description": "The full amount to pay",
+      "kind": "money"
+    },
+    {
+      "name": "Usage",
+      "description": "The quantity used in this period",
+      "kind": "number"
+    }
+  ],
+  "truth": {
+    "Vendor name": "Corrigan Valley Water",
+    "Account number": "4471-0982-6",
+    "Service period": "Feb 1 - Feb 28, 2027",
+    "Due date": "Mar 24, 2027",
+    "Previous balance": "$79.15",
+    "Amount paid": "-$79.15",
+    "Total due": "$86.40",
+    "Usage": "5,210"
+  },
+  "truth_boxes": {
+    "Vendor name": [
+      1,
+      0.05857,
+      0.03763,
+      0.40803,
+      0.06155
+    ],
+    "Account number": [
+      1,
+      0.76921,
+      0.11166,
+      0.86528,
+      0.12083
+    ],
+    "Service period": [
+      1,
+      0.76974,
+      0.1523,
+      0.92793,
+      0.16358
+    ],
+    "Due date": [
+      1,
+      0.37943,
+      0.27968,
+      0.5377,
+      0.29723
+    ],
+    "Previous balance": [
+      1,
+      0.87758,
+      0.38602,
+      0.93418,
+      0.39779
+    ],
+    "Amount paid": [
+      1,
+      0.87153,
+      0.41681,
+      0.93458,
+      0.42862
+    ],
+    "Total due": [
+      1,
+      0.08104,
+      0.28096,
+      0.1627,
+      0.29801
+    ],
+    "Usage": [
+      1,
+      0.6778,
+      0.27835,
+      0.74495,
+      0.29531
+    ]
+  },
+  "layout": "dev-band",
+  "damage": "light"
+}

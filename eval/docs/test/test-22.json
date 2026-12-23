@@ -1,0 +1,95 @@
+{
+  "fields": [
+    {
+      "name": "Supplier",
+      "description": "Name of the company that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Document number",
+      "description": "The number of this invoice, bill, receipt, order or credit note",
+      "kind": "text"
+    },
+    {
+      "name": "Issue date",
+      "description": "The date of the document",
+      "kind": "date"
+    },
+    {
+      "name": "Net amount",
+      "description": "The sum before tax",
+      "kind": "money"
+    },
+    {
+      "name": "Tax amount",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Credit total",
+      "description": "The final credit amount, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "Payment deadline",
+      "description": "The last day to pay",
+      "kind": "date"
+    }
+  ],
+  "truth": {
+    "Supplier": "Halvorsen Lighting",
+    "Document number": "CN-00914",
+    "Issue date": "19 April 2027",
+    "Net amount": "(£318.00)",
+    "Tax amount": "(£63.60)",
+    "Credit total": "(£381.60)",
+    "Payment deadline": null
+  },
+  "truth_boxes": {
+    "Supplier": [
+      1,
+      0.18548,
+      0.13797,
+      0.35323,
+      0.15108
+    ],
+    "Document number": [
+      1,
+      0.82581,
+      0.07127,
+      0.91129,
+      0.08153
+    ],
+    "Issue date": [
+      1,
+      0.82742,
+      0.28107,
+      0.93548,
+      0.29361
+    ],
+    "Net amount": [
+      1,
+      0.85645,
+      0.38369,
+      0.93548,
+      0.39624
+    ],
+    "Tax amount": [
+      1,
+      0.86613,
+      0.4179,
+      0.93548,
+      0.43044
+    ],
+    "Credit total": [
+      1,
+      0.85645,
+      0.45211,
+      0.93548,
+      0.46465
+    ],
+    "Payment deadline": null
+  },
+  "layout": "test-credit",
+  "damage": "clean"
+}

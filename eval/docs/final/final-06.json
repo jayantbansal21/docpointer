@@ -1,0 +1,115 @@
+{
+  "fields": [
+    {
+      "name": "Company",
+      "description": "Name of the company or organization that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Customer ID",
+      "description": "The customer, account, policy or member number",
+      "kind": "text"
+    },
+    {
+      "name": "Date of issue",
+      "description": "The date of the document itself",
+      "kind": "date"
+    },
+    {
+      "name": "Pay by",
+      "description": "The last date for the payment",
+      "kind": "date"
+    },
+    {
+      "name": "Period covered",
+      "description": "The first day and the last day, as printed",
+      "kind": "text"
+    },
+    {
+      "name": "VAT",
+      "description": "The amount of value added tax",
+      "kind": "money"
+    },
+    {
+      "name": "Total",
+      "description": "The final total of the document, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "Discount",
+      "description": "The amount of the discount",
+      "kind": "money"
+    },
+    {
+      "name": "Late fee",
+      "description": "",
+      "kind": "money"
+    }
+  ],
+  "truth": {
+    "Company": "Valdombra Servizi Ambientali S.r.l.",
+    "Customer ID": "VSA 30418",
+    "Date of issue": "15/01/2028",
+    "Pay by": "14/02/2028",
+    "Period covered": "01/10/2027 - 31/12/2027",
+    "VAT": "41,85 €",
+    "Total": "460,35 €",
+    "Discount": null,
+    "Late fee": null
+  },
+  "truth_boxes": {
+    "Company": [
+      1,
+      0.05528,
+      0.05326,
+      0.52732,
+      0.07356
+    ],
+    "Customer ID": [
+      1,
+      0.83841,
+      0.13405,
+      0.92814,
+      0.14581
+    ],
+    "Date of issue": [
+      1,
+      0.82998,
+      0.15515,
+      0.92863,
+      0.16928
+    ],
+    "Pay by": [
+      1,
+      0.82927,
+      0.19847,
+      0.92953,
+      0.21262
+    ],
+    "Period covered": [
+      1,
+      0.71835,
+      0.17681,
+      0.92908,
+      0.19211
+    ],
+    "VAT": [
+      1,
+      0.86777,
+      0.3826,
+      0.93336,
+      0.39639
+    ],
+    "Total": [
+      1,
+      0.84214,
+      0.42935,
+      0.93432,
+      0.44284
+    ],
+    "Discount": null,
+    "Late fee": null
+  },
+  "layout": "final-remit",
+  "damage": "strong"
+}

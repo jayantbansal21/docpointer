@@ -1,0 +1,141 @@
+{
+  "fields": [
+    {
+      "name": "Company",
+      "description": "Name of the company or organization that issued the document",
+      "kind": "text"
+    },
+    {
+      "name": "Customer name",
+      "description": "The person or the company that the document is for",
+      "kind": "text"
+    },
+    {
+      "name": "Invoice ID",
+      "description": "",
+      "kind": "text"
+    },
+    {
+      "name": "Date of issue",
+      "description": "The date of the document itself",
+      "kind": "date"
+    },
+    {
+      "name": "Pay by",
+      "description": "The last date for the payment",
+      "kind": "date"
+    },
+    {
+      "name": "Sum before tax",
+      "description": "The sum of the lines before discount, shipping and tax",
+      "kind": "money"
+    },
+    {
+      "name": "VAT at the lower rate",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "VAT at the higher rate",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Total",
+      "description": "The final total of the document, tax included",
+      "kind": "money"
+    },
+    {
+      "name": "Shipping cost",
+      "description": "",
+      "kind": "money"
+    },
+    {
+      "name": "Customer PO",
+      "description": "The purchase order number of the customer",
+      "kind": "text"
+    }
+  ],
+  "truth": {
+    "Company": "Druckerei Kovacs & Toechter OHG",
+    "Customer name": "Verein Stadtgeschichte",
+    "Invoice ID": "2028-0093",
+    "Date of issue": "03.02.2028",
+    "Pay by": "17.02.2028",
+    "Sum before tax": "2.416,00 €",
+    "VAT at the lower rate": "103,60 €",
+    "VAT at the higher rate": "177,84 €",
+    "Total": "2.697,44 €",
+    "Shipping cost": null,
+    "Customer PO": null
+  },
+  "truth_boxes": {
+    "Company": [
+      1,
+      0.07628,
+      0.09663,
+      0.38121,
+      0.10775
+    ],
+    "Customer name": [
+      1,
+      0.15545,
+      0.25094,
+      0.34992,
+      0.2644
+    ],
+    "Invoice ID": [
+      1,
+      0.75369,
+      0.10153,
+      0.82957,
+      0.10987
+    ],
+    "Date of issue": [
+      1,
+      0.75347,
+      0.12433,
+      0.83097,
+      0.13268
+    ],
+    "Pay by": [
+      1,
+      0.75326,
+      0.14714,
+      0.82914,
+      0.15548
+    ],
+    "Sum before tax": [
+      1,
+      0.85633,
+      0.41787,
+      0.93385,
+      0.42907
+    ],
+    "VAT at the lower rate": [
+      1,
+      0.86978,
+      0.4453,
+      0.93359,
+      0.45643
+    ],
+    "VAT at the higher rate": [
+      1,
+      0.87113,
+      0.47267,
+      0.93333,
+      0.4838
+    ],
+    "Total": [
+      1,
+      0.85152,
+      0.49995,
+      0.93226,
+      0.51116
+    ],
+    "Shipping cost": null,
+    "Customer PO": null
+  },
+  "layout": "final-grid",
+  "damage": "light"
+}
