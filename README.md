@@ -62,12 +62,21 @@ Run it again with `.venv/bin/python eval/run_eval.py --set final --max-usd 0.07`
 
 - The API stores each job in Postgres and returns an id. The page asks for the result.
 - A worker takes jobs with `FOR UPDATE SKIP LOCKED` and a time lease. If a worker stops, a different worker takes the job.
-- Each job runs in a new process. On Linux, this process has a memory limit. The worker stops it after 60 seconds. A hostile file can end only its own job. If a file crashes the process or needs more than 10 seconds to open, the user gets the error `broken_file`. The API process does not open a PDF.
+- Each job runs in two new processes. One opens the file and runs the OCR. The other one sends the OpenAI requests. On Linux, both have a memory limit. The worker stops them after 60 seconds.
+- A hostile file can end only its own job. If a file crashes its process or needs more than 10 seconds to open, the user gets the error `broken_file`. The API process does not open a PDF.
 - A temporary OpenAI error gets a second try. A permanent error fails immediately with a clear code.
 - An `Idempotency-Key` header prevents a second job for the same request.
 - The logs are JSON and contain times, tokens and cost. They contain no document text.
 
 `eval/load_test.py --kill-worker` tests the queue with a fake pipeline and no cost. It sends 300 jobs from 40 clients and stops one worker. All jobs finished in our run. The repository does not contain the output.
+
+## Security
+
+- The process that opens a file has no OpenAI key and no database address. Its answer is JSON and PNG data, not a pickle.
+- On Linux, the other processes block access to their memory and environment. The API process of the one-container image does not get the OpenAI key.
+- The browser gets no key. The page shows data only as text. Its content policy allows only its own script and style, and requests only to its own server.
+- The model has no tools and no secret in its prompt. Text in a document can still try to change a value. The second read and the status `check` reduce this risk, but do not remove it.
+- A result has a random id and no login. A person with the id can read the result until it expires.
 
 ## Limits
 

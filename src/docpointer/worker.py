@@ -1,24 +1,22 @@
 """Take jobs from Postgres and run the pipeline. Run it with: python -m docpointer.worker"""
 
 import contextlib
+import functools
 import logging
 import multiprocessing
 import pkgutil
 import random
-import re
-import resource
 import signal
-import sys
 import time
 from collections.abc import Callable
 from multiprocessing.connection import Connection
 from multiprocessing.process import BaseProcess
-from pathlib import Path
 
 import psycopg
 from pydantic import BaseModel
 
 from docpointer.config import Settings, get_settings
+from docpointer.hardening import drop_secret_env, limit_memory, lock_memory
 from docpointer.store import Job, Store, configure_logging, describe_exception
 from docpointer.types import ExtractionError, ExtractionResult, FieldSpec
 
@@ -34,8 +32,6 @@ CRASH_WAIT_S = 5
 MAX_START_FAILURES = 5
 # Docker sends SIGKILL 10 seconds after SIGTERM. The release of the job must fit before that.
 STOP_GRACE_S = 7
-# A crash of native code. SIGKILL is not here, because it can be a problem of the server.
-CRASH_SIGNALS = {signal.SIGABRT, signal.SIGSEGV, signal.SIGBUS, signal.SIGILL, signal.SIGFPE}
 PAID = b"paid"  # the child sends it before the first paid request
 SAVE_RETRY_S = 10  # less than the margin of the lease
 
@@ -63,8 +59,8 @@ class Reply(BaseModel):
 class PipelineProcess:
     """A child process that is ready before its job arrives. Each job gets a new process.
 
-    The pipeline runs native code (OCR, PDF). Python cannot stop a thread that hangs there, but it can kill
-    a process. A crash of the native code also ends only the child.
+    The child sends the OpenAI requests. It starts one more process, the reader, which opens the file and
+    has no secret. When the worker kills the child, the reader ends too.
     """
 
     def __init__(self, settings: Settings, pipeline: str = PIPELINE) -> None:
@@ -81,9 +77,8 @@ class PipelineProcess:
         self.kill()
         context = multiprocessing.get_context("spawn")
         self._connection, child_end = context.Pipe()
-        self._process = context.Process(
-            target=_child, args=(child_end, self._pipeline, self._settings), daemon=True
-        )
+        settings = self._settings.model_copy(update={"database_url": ""})  # the child does not use it
+        self._process = context.Process(target=_child, args=(child_end, self._pipeline, settings))
         self._process.start()
         child_end.close()
         try:
@@ -115,15 +110,6 @@ class PipelineProcess:
         except (EOFError, OSError, ValueError):  # ValueError: the reply is not valid
             code = self._exit_code()
             self.kill()
-            if code == -signal.SIGALRM:  # the time limit for the file in the pipeline
-                raise ExtractionError("broken_file", "The file takes too long to open.") from None
-            if code is not None and -code in CRASH_SIGNALS and not self.paid:
-                # Before the paid step, only the PDF, image and OCR libraries run native code.
-                log.warning("file_crash", extra={"data": {"exit_code": code}})
-                raise ExtractionError(
-                    "broken_file",
-                    "The server cannot open this file. Save it as a new PDF or as an image, and try again.",
-                ) from None
             raise PipelineCrash(f"The pipeline process ended with the code {code}.") from None
         if reply.error:
             raise ExtractionError(*reply.error)
@@ -160,14 +146,18 @@ class PipelineProcess:
 
 
 def _child(connection: Connection, pipeline: str, settings: Settings) -> None:
+    lock_memory()  # this process has the OpenAI key
+    drop_secret_env()
     # Ctrl-C reaches the whole process group. Only the parent decides when the child stops.
     signal.signal(signal.SIGINT, signal.SIG_IGN)
     configure_logging()
     run: Pipeline = pkgutil.resolve_name(pipeline)
     if pipeline == PIPELINE:
-        from docpointer.ocr import warm_up
+        from docpointer.reader import DocumentReader
 
-        warm_up(settings.ocr_threads)  # the first job does not wait for the models
+        reader = DocumentReader(settings)
+        reader.start()  # the first job does not wait for the OCR models
+        run = functools.partial(pkgutil.resolve_name(pipeline), read=reader.read)
     limit_memory(settings.job_memory_mb)
     connection.send_bytes(b"ready")
     # The pipe closes when the parent ends. Then this process ends too.
@@ -176,18 +166,6 @@ def _child(connection: Connection, pipeline: str, settings: Settings) -> None:
             document, fields = connection.recv()
             reply = _reply(run, document, fields, settings, lambda: connection.send_bytes(PAID))
             connection.send_bytes(reply)
-
-
-def limit_memory(megabytes: int) -> None:
-    """Limit the memory that a job can add. A hostile file then ends one job, and not the whole container.
-
-    Linux counts reserved memory too. The libraries reserve some for each processor of the host, so the limit
-    starts from the present value.
-    """
-    if megabytes and sys.platform == "linux":
-        status = Path("/proc/self/status").read_text()
-        present = int(re.search(r"^VmData:\s+(\d+) kB", status, re.M)[1]) * 1024  # type: ignore[index]
-        resource.setrlimit(resource.RLIMIT_DATA, (present + megabytes * 1024 * 1024,) * 2)
 
 
 def _reply(
@@ -318,8 +296,10 @@ class Worker:
 
 
 def main() -> None:
+    lock_memory()
     configure_logging()
     settings = get_settings()
+    drop_secret_env()  # the settings have the values now
     store = Store(settings, max_connections=2)
     worker = Worker(settings, store)
     signal.signal(signal.SIGTERM, lambda *_: worker.stop())

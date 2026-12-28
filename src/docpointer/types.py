@@ -1,5 +1,6 @@
 """Data shared by the pipeline, the API, the saved samples and the web page."""
 
+from dataclasses import dataclass
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -52,6 +53,16 @@ class Page(BaseModel):
     width: int  # pixels of the preview
     height: int
     preview: str  # "data:image/jpeg;base64,..."
+
+
+@dataclass(frozen=True)
+class Document:
+    """What the pipeline knows about a file after the OCR."""
+
+    pages: list[Page]
+    words: list[Word]
+    images: list[bytes]  # one PNG image for each page, for the second read
+    timings_ms: dict[str, int]
 
 
 class Usage(BaseModel):

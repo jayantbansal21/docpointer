@@ -209,10 +209,13 @@ def test_headers_are_on_every_response(client: TestClient) -> None:
     assert "Disallow: /" in client.get("/robots.txt").text
 
 
-def test_page_policy_allows_only_the_scripts_of_the_page() -> None:
+def test_page_policy_allows_only_the_code_of_the_page() -> None:
     policy = page_csp("<style>a{}</style><script>alert(1)</script>")
-    script = next(part for part in policy.split("; ") if part.startswith("script-src"))
-    assert script == "script-src 'self' 'sha256-bhHHL3z2vDgxUt0W3dWQOrprscmda2Y5pLsLg4GF+pI='"
+    parts = policy.split("; ")
+    assert "script-src 'sha256-bhHHL3z2vDgxUt0W3dWQOrprscmda2Y5pLsLg4GF+pI='" in parts
+    assert any(part.startswith("style-src 'sha256-") for part in parts)
+    assert "unsafe" not in policy
+    assert "script-src 'none'" in page_csp("<p>no code</p>")
 
 
 def test_samples_and_limits(client: TestClient) -> None:

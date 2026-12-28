@@ -31,6 +31,7 @@ from starlette.requests import ClientDisconnect
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from docpointer.config import Settings, get_settings
+from docpointer.hardening import lock_memory
 from docpointer.store import FIELD_LIST, IdempotencyConflict, LimitReached, Store, configure_logging
 from docpointer.types import ExtractionError, FieldSpec
 
@@ -51,6 +52,8 @@ FILE_STATUS = {"unsupported_file": 415, "file_too_large": 413, "too_many_pages":
 DEFAULT_CSP = "default-src 'none'; frame-ancestors 'none'"
 SECURITY_HEADERS = {
     "Content-Security-Policy": DEFAULT_CSP,
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Cross-Origin-Resource-Policy": "same-origin",
     "Permissions-Policy": "camera=(), geolocation=(), microphone=()",
     "Referrer-Policy": "no-referrer",
     "Strict-Transport-Security": "max-age=31536000",
@@ -196,12 +199,15 @@ def parse_fields(raw: object, max_fields: int) -> list[FieldSpec]:
 
 
 def page_csp(html: str) -> str:
-    """Allow only the inline scripts that are in the page. A hash is stronger than 'unsafe-inline'."""
-    scripts = re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>", html, re.DOTALL | re.IGNORECASE)
-    hashes = [base64.b64encode(hashlib.sha256(s.encode()).digest()).decode() for s in scripts if s]
-    script_src = " ".join(["'self'", *(f"'sha256-{h}'" for h in hashes)])
+    """Allow only the inline scripts and styles that are in the page. The page has no other code file."""
+
+    def sources(tag: str) -> str:
+        found = re.findall(rf"<{tag}(?:\s[^>]*)?>(.*?)</{tag}>", html, re.DOTALL | re.IGNORECASE)
+        hashes = [base64.b64encode(hashlib.sha256(s.encode()).digest()).decode() for s in found if s]
+        return " ".join(f"'sha256-{h}'" for h in hashes) or "'none'"
+
     return (
-        f"default-src 'none'; script-src {script_src}; style-src 'self' 'unsafe-inline'; "
+        f"default-src 'none'; script-src {sources('script')}; style-src {sources('style')}; "
         "img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; "
         "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
     )
@@ -381,6 +387,7 @@ def serve(app: FastAPI, host: str, port: int) -> None:
 
 
 def main() -> None:
+    lock_memory()
     configure_logging()
     serve(create_app(get_settings()), "0.0.0.0", int(os.environ.get("PORT", "8000")))  # noqa: S104
 

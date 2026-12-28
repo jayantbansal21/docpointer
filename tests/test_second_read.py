@@ -3,16 +3,15 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from PIL import Image
 
 from docpointer import pipeline
 from docpointer.config import Settings
 from docpointer.second_read import read_values
-from docpointer.types import Box, ExtractionError, FieldSpec, Usage, Word
+from docpointer.types import Box, Document, ExtractionError, FieldSpec, Usage, Word
 
 SETTINGS = Settings(_env_file=None)
 FIELDS = [FieldSpec(name="total", kind="money"), FieldSpec(name="tip", kind="money")]
-PAGE = Image.new("RGB", (40, 40), "white")
+PAGE = b"\x89PNG page"
 
 
 def client(answer: object) -> Any:
@@ -30,6 +29,7 @@ def test_values_come_from_all_page_images():
     assert read_values([PAGE, PAGE], FIELDS, SETTINGS, fake)[0] == ["$9.00", None]
     content = fake.requests[0]["input"][0]["content"]
     assert [part["type"] for part in content] == ["input_text", "input_image", "input_image"]
+    assert content[1]["image_url"] == "data:image/png;base64,iVBORyBwYWdl"
     assert fake.requests[0]["store"] is False
 
 
@@ -41,8 +41,8 @@ def test_answer_with_a_wrong_type():
 def fake_steps(monkeypatch: pytest.MonkeyPatch, second: Any) -> None:
     word = Word(id=1, text="$9.00", page=1, box=Box(x0=0.1, y0=0.1, x1=0.2, y1=0.2), score=0.99)
     usage = Usage(model="m", input_tokens=10, output_tokens=1, cost_usd=0.001)
-    monkeypatch.setattr(pipeline, "load_pages", lambda *_: [PAGE])
-    monkeypatch.setattr(pipeline, "read_words", lambda *_: [word])
+    document = Document(pages=[], words=[word], images=[PAGE], timings_ms={"ocr": 1})
+    monkeypatch.setattr("docpointer.document.read_document", lambda *_: document)
     monkeypatch.setattr(pipeline, "select_words", lambda *_: ([[1], []], usage))
     monkeypatch.setattr(pipeline, "read_values", second)
 

@@ -1,24 +1,34 @@
 """The complete extraction: file check, OCR, word selection, second read, value checks."""
 
-import signal
 import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 
 from .build import build_fields
 from .config import Settings
-from .files import load_pages, preview
-from .ocr import read_words
 from .second_read import read_values
 from .select import select_words
-from .types import ExtractionError, ExtractionResult, FieldSpec, Usage
+from .types import Document, ExtractionError, ExtractionResult, FieldSpec, Usage
 
 
 def run(
-    data: bytes, fields: list[FieldSpec], settings: Settings, before_paid: Callable[[], None] = lambda: None
+    data: bytes,
+    fields: list[FieldSpec],
+    settings: Settings,
+    before_paid: Callable[[], None] = lambda: None,
+    read: Callable[[bytes, Settings], Document] | None = None,
 ) -> ExtractionResult:
-    """Extract the fields. `before_paid` runs one time, directly before the first paid request."""
-    timings: dict[str, int] = {}
+    """Extract the fields. `before_paid` runs one time, directly before the first paid request.
+
+    The worker gives a `read` that opens the file in a process without secrets. Without `read`, this process
+    opens the file. Do that only with your own files.
+    """
+    if read is None:
+        from .document import read_document  # it loads the OCR libraries
+
+        read = read_document
+    document = read(data, settings)
+    words, timings = document.words, dict(document.timings_ms)
     start = time.perf_counter()
 
     def mark(step: str) -> None:
@@ -27,23 +37,13 @@ def run(
         timings[step] = round((now - start) * 1000)
         start = now
 
-    # A small PDF can need minutes. Python cannot stop native code, so the alarm ends the whole process.
-    signal.alarm(settings.file_timeout_s)
-    try:
-        images = load_pages(data, settings)
-    finally:
-        signal.alarm(0)
-    mark("file")
-    words = read_words(images, settings.ocr_threads)  # this also makes the page images straight
-    pages = [preview(image, number) for number, image in enumerate(images, start=1)]
-    mark("ocr")
     if not words:
         raise ExtractionError("no_text", "The OCR found no text in this file.")
     if len(words) > settings.max_words:
         raise ExtractionError("too_much_text", f"The file has more than {settings.max_words} words.")
     before_paid()
     with ThreadPoolExecutor(max_workers=1) as pool:
-        second_read = pool.submit(read_values, images, fields, settings)
+        second_read = pool.submit(read_values, document.images, fields, settings)
         selected, usage = select_words(words, fields, settings)
         mark("select")
         second, second_usage = second_read.result()
@@ -51,7 +51,7 @@ def run(
     results = build_fields(words, fields, selected, second, settings.check_below_score)
     mark("check")
     return ExtractionResult(
-        pages=pages, words=words, fields=results, timings_ms=timings, usage=_sum(usage, second_usage)
+        pages=document.pages, words=words, fields=results, timings_ms=timings, usage=_sum(usage, second_usage)
     )
 
 
